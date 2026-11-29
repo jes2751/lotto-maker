@@ -1,6 +1,7 @@
 import type { Draw } from "@/types/lotto";
 
 export const localDraws: Draw[] = [
+  { id: 1252, round: 1252, drawDate: "2026-11-28", numbers: [9, 19, 23, 28, 33, 44], bonus: 43, totalPrize: 118670143000, firstPrize: 1759099758, winnerCount: 16 },
   { id: 1251, round: 1251, drawDate: "2026-11-21", numbers: [14, 18, 19, 29, 40, 45], bonus: 1, totalPrize: 116992886000, firstPrize: 2068843286, winnerCount: 14 },
   { id: 1250, round: 1250, drawDate: "2026-11-14", numbers: [1, 5, 18, 23, 27, 28], bonus: 8, totalPrize: 116731227000, firstPrize: 3103164459, winnerCount: 9 },
   { id: 1249, round: 1249, drawDate: "2026-11-07", numbers: [2, 11, 16, 25, 34, 35], bonus: 14, totalPrize: 118161409000, firstPrize: 2025045509, winnerCount: 14 },
