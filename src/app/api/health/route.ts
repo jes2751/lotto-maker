@@ -18,6 +18,7 @@ export async function GET() {
       dataFreshness,
       // Draw date, not the time of the last successful upstream request.
       lastDrawUpdate: latest.drawDate,
+      lastDrawUpdateMeaning: "draw_date",
       latestDrawRound: latest.round,
       latestDrawDate: latest.drawDate,
       version: "1.0.0"

@@ -1,9 +1,9 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { fetchNewOfficialDraws, mergeDraws, serializeDrawsModule, shouldRunSundaySync } from "../src/lib/data/draw-sync";
+import { fetchNewOfficialDraws, serializeDrawsModule, shouldRunSundaySync } from "../src/lib/data/draw-sync";
 import { localDraws } from "../src/lib/data/local-draws";
-import { getArchiveFreshness, isArchiveUpdateDue } from "../src/lib/data/archive-freshness";
+import { planArchiveUpdate } from "../src/lib/data/archive-sync-plan";
 
 async function main() {
   const dryRun = process.argv.includes("--dry-run");
@@ -16,17 +16,10 @@ async function main() {
 
   console.log(`Fetching new official draws starting after round ${lastKnownRound}...`);
   const newDraws = await fetchNewOfficialDraws(lastKnownRound);
+  const plan = planArchiveUpdate(baseDraws, newDraws);
 
   if (!shouldRunSundaySync() && !dryRun) {
     console.warn("Warning: draw sync is designed for Sunday runs in Asia/Seoul.");
-  }
-
-  if (newDraws.length === 0) {
-    if (getArchiveFreshness(latestStoredDraw.drawDate) !== "within_update_window" || isArchiveUpdateDue(latestStoredDraw.drawDate)) {
-      throw new Error(`Archive is overdue and no newer draw was returned after round ${lastKnownRound}. Official availability could not be confirmed.`);
-    }
-    console.log(`No newer draw returned after round ${lastKnownRound}; upstream availability was not verified.`);
-    return;
   }
 
   console.log(`Found ${newDraws.length} new official draw(s).`);
@@ -36,20 +29,28 @@ async function main() {
     for (const draw of newDraws) {
       console.log(`Round ${draw.round} (${draw.drawDate}): numbers=[${draw.numbers.join(", ")}], bonus=${draw.bonus}`);
     }
-    return;
-  }
-
-  let merged = baseDraws;
-  for (const draw of newDraws) {
-    merged = mergeDraws(merged, draw);
   }
 
   const targetPath = path.join(process.cwd(), "src", "lib", "data", "local-draws.ts");
-  const descending = [...merged].sort((left, right) => right.round - left.round);
-  await writeFile(targetPath, serializeDrawsModule(descending, "localDraws"), "utf8");
 
-  const finalLatestRound = newDraws[newDraws.length - 1].round;
-  console.log(`Updated local draw archive through round ${finalLatestRound}.`);
+  if (!plan.complete) {
+    if (!dryRun && newDraws.length > 0) {
+      const candidatePath = path.join(path.dirname(targetPath), "local-draws-incomplete.ts.tmp");
+      await writeFile(candidatePath, serializeDrawsModule(plan.draws, "localDraws"), "utf8");
+      console.warn(`Partial candidate preserved at ${candidatePath}; canonical archive not changed.`);
+    }
+    throw new Error(`Archive update is incomplete at round ${plan.latest.round}. A newer draw is due or its availability could not be verified.`);
+  }
+
+  if (dryRun) return;
+
+  if (newDraws.length === 0) {
+    console.log(`No newer draw returned after round ${lastKnownRound}; upstream availability was not verified.`);
+    return;
+  }
+
+  await writeFile(targetPath, serializeDrawsModule(plan.draws, "localDraws"), "utf8");
+  console.log(`Updated local draw archive through round ${plan.latest.round}.`);
 }
 
 main().catch((error) => {

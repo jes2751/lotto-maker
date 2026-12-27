@@ -4,6 +4,7 @@ import { GET as getHealth } from "../src/app/api/health/route";
 import { POST as checkHistory } from "../src/app/api/v1/check-history/route";
 import { getArchiveFreshness, isArchiveUpdateDue } from "../src/lib/data/archive-freshness";
 import { fetchOfficialDraw, validateDraw } from "../src/lib/data/draw-sync";
+import { planArchiveUpdate } from "../src/lib/data/archive-sync-plan";
 import { localDraws } from "../src/lib/data/local-draws";
 
 function postHistory(body: string) {
@@ -66,6 +67,7 @@ test("health describes the local archive source without inventing a remote check
     assert.equal(payload.data.status, freshness === "stale" ? "degraded" : "healthy");
     assert.equal(payload.data.latestDrawRound, draw.round);
     assert.equal(payload.data.lastDrawUpdate, draw.drawDate);
+    assert.equal(payload.data.lastDrawUpdateMeaning, "draw_date");
   }
 });
 
@@ -105,4 +107,22 @@ test("official response must match the requested draw round", async () => {
 test("a missing newer draw is due for investigation once the weekly update starts", () => {
   assert.equal(isArchiveUpdateDue("2026-12-26", new Date("2027-01-03T01:14:59Z")), false);
   assert.equal(isArchiveUpdateDue("2026-12-26", new Date("2027-01-03T01:15:00Z")), true);
+});
+
+test("partial archive candidates stay incomplete when another weekly result is due", () => {
+  const base = localDraws.filter(draw => draw.round <= 1254);
+  const partial = localDraws.find(draw => draw.round === 1255)!;
+  const final = localDraws.find(draw => draw.round === 1256)!;
+  const now = new Date("2026-12-27T01:15:00Z");
+
+  const incomplete = planArchiveUpdate(base, [partial], now);
+  assert.equal(incomplete.complete, false);
+  assert.equal(incomplete.draws[0].round, 1255);
+  assert.equal(base[0].round, 1254);
+
+  const completed = planArchiveUpdate(base, [partial, final], now);
+  assert.equal(completed.complete, true);
+  assert.equal(completed.draws[0].round, 1256);
+
+  assert.throws(() => planArchiveUpdate(base, [final], now), /sequence/);
 });
