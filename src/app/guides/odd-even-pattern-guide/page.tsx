@@ -66,7 +66,7 @@ export default function OddEvenPatternGuidePage() {
         <section className="panel">
           <h2 className="text-2xl font-semibold text-white">2. 왜 3:3 과 4:2 / 2:4 가 압도적으로 많을까?</h2>
           <p className="mt-4 leading-8 text-slate-300">
-            로또 1등 당첨 결과를 보면 '홀3:짝3', '홀4:짝2', '홀2:짝4' 비율이 전체 당첨 결과의 무려 <strong className="text-white">80% 이상</strong>을 차지합니다. 이것은 대수의 법칙이나 마법이 아니라, 단순히 <strong className="text-white">그렇게 조합될 수 있는 '경우의 수' 자체가 압도적으로 많기 때문</strong>입니다.
+            공정한 로또 추첨에서 '홀3:짝3', '홀4:짝2', '홀2:짝4'에 해당하는 조합은 이론상 전체 조합의 약 81%를 차지합니다. 이것은 대수의 법칙이나 마법이 아니라, 단순히 <strong className="text-white">그렇게 조합될 수 있는 '경우의 수' 자체가 압도적으로 많기 때문</strong>입니다.
           </p>
           <ul className="mt-4 list-inside list-disc space-y-3 text-slate-300 leading-7">
             <li><strong>홀3 짝3:</strong> 23C3 × 22C3 = 1,771 × 1,540 = 2,727,340가지 (약 33.5%)</li>
@@ -74,17 +74,14 @@ export default function OddEvenPatternGuidePage() {
             <li><strong>홀2 짝4:</strong> 23C2 × 22C4 = 253 × 7,315 = 1,850,695가지 (약 22.7%)</li>
           </ul>
           <p className="mt-6 leading-8 text-slate-300">
-            결국 이 세 가지 패턴을 합치면 무려 81.3%가 됩니다. 우리가 체감상 "보통 섞여서 나오네"라고 느끼는 것은, 섞여 있는 조합의 경우의 수가 극단적인 조합(6:0)보다 80배 이상 많기 때문입니다.
+            결국 이 세 가지 패턴을 합치면 무려 81.3%가 됩니다. 우리가 체감상 "보통 섞여서 나오네"라고 느끼는 것은, 해당 세 패턴을 합친 조합 수가 다른 범주보다 많기 때문입니다.
           </p>
         </section>
 
         <section className="panel">
-          <h2 className="text-2xl font-semibold text-white">3. 번호 선택 시 홀짝 비율을 어떻게 활용해야 할까?</h2>
+          <h2 className="text-2xl font-semibold text-white">3. 패턴 전체의 확률과 개별 조합의 확률</h2>
           <p className="mt-4 leading-8 text-slate-300">
-            홀짝 분석은 '다음에 나올 번호'를 예측하는 마법의 지팡이가 아닙니다. 하지만 번호를 조합할 때 <strong className="text-white">내가 고른 번호가 통계적 주류에 속하는지, 비주류에 속하는지 점검하는 안전벨트</strong> 역할을 할 수 있습니다.
-          </p>
-          <p className="mt-4 leading-8 text-slate-300">
-            만약 자신이 고른 6개의 번호가 우연히 모두 짝수(0:6)라면, 이는 약 0.9% 확률의 바늘구멍을 뚫어야 하는 험난한 베팅입니다. 물론 당첨될 확률 자체는 814만 분의 1로 동일하지만, 장기적인 투자(로또 구매) 관점에서는 81%의 확률 안에 들어가는 안전한 3:3, 4:2, 2:4 패턴으로 번호를 구성하는 것이 정석적인 접근입니다.
+            특정 홀짝 비율에 해당하는 조합이 많은 것과 그중 하나의 조합이 당첨될 확률이 높은 것은 다릅니다. 모든 개별 조합의 1등 당첨 확률은 동일합니다.
           </p>
         </section>
       </div>
@@ -93,7 +90,7 @@ export default function OddEvenPatternGuidePage() {
         <p className="eyebrow">다음 단계</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link href="/stats" className="cta-button">
-            실시간 홀짝 통계 확인하기
+            과거 홀짝 통계 확인하기
           </Link>
           <Link
             href="/guides"

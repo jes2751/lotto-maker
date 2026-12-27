@@ -65,21 +65,15 @@ export default function RecentHotAndColdNumbersGuidePage() {
           <div className="mt-6 rounded-2xl bg-slate-900/50 p-6 border border-slate-800">
             <h3 className="text-lg font-semibold text-white">평균으로의 회귀 (Regression to the mean)</h3>
             <p className="mt-3 text-sm leading-7 text-slate-300">
-              통계학에서 횟수가 수만 번, 수십만 번으로 무한히 길어지면 모든 번호의 출현 빈도는 45분의 1로 똑같아집니다. 하지만 이는 '오래 안 나온 번호가 보상 차원에서 더 나온다'는 뜻이 아닙니다. 앞서 발생한 편차가 무수히 많은 시행 속에 희석되어 평균에 수렴해 보일 뿐입니다. 이번 주 추첨에서 20주 쉰 콜드 넘버가 나올 확률은 여전히 45분의 1입니다.
+              공정한 독립 추첨을 많은 회차에 걸쳐 반복하면 각 번호가 당첨번호 6개에 포함된 회차의 비율은 6/45에 수렴합니다. 오래 나오지 않은 번호가 다음 회차에 더 자주 나온다는 뜻은 아닙니다. 다음 회차의 포함 확률도 6/45입니다.
             </p>
           </div>
         </section>
 
         <section className="panel">
-          <h2 className="text-2xl font-semibold text-white">3. 그렇다면 왜 핫/콜드 번호를 분석해야 할까?</h2>
+          <h2 className="text-2xl font-semibold text-white">3. 과거 출현 통계를 어떻게 읽어야 할까?</h2>
           <p className="mt-4 leading-8 text-slate-300">
-            당첨 확률이 동일하다면 왜 이런 통계를 제공하고 분석해야 할까요? 해답은 철저하게 <strong className="text-white">'군중 심리를 역이용하기 위함'</strong>입니다.
-          </p>
-          <p className="mt-4 leading-8 text-slate-300">
-            사람들은 각종 로또 커뮤니티나 매체를 통해 "최근 34번이 핫하다", "이제 7번이 나올 때가 됐다"는 정보를 공유합니다. 그리고 무의식적으로 그 번호들을 수동 용지에 마킹합니다. 만약 모두가 선택한 핫/콜드 조합이 실제 1등에 당첨된다면 어떻게 될까요? 당첨자가 수십 명 쏟아져 1등 당첨금이 폭락하는 비극이 발생합니다.
-          </p>
-          <p className="mt-4 font-semibold text-rose-400">
-            따라서 진정한 통계 분석가는 핫/콜드 넘버를 맹신하여 선택하기보다는, 남들이 과도하게 맹신하는 대중적인 조합을 '피하는(회피하는) 지표'로 활용합니다.
+            핫·콜드 번호는 이미 관측된 출현 횟수를 설명하는 이름입니다. 표본 기간이 짧으면 우연한 차이가 크게 보일 수 있습니다. 이 정보는 다음 회차의 당첨 번호나 당첨금을 예측하지 못합니다.
           </p>
         </section>
       </div>
