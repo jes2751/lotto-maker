@@ -4,7 +4,7 @@ import Link from "next/link";
 import { GeneratedStatsDashboard } from "@/components/generated-stats/generated-stats-dashboard";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getGeneratedStatsSnapshot } from "@/lib/generated-stats/server";
-import { buildGeneratedStatsViewModel, type GeneratedStatsSnapshot } from "@/lib/generated-stats/shared";
+import { buildGeneratedStatsViewModel, toPublicGeneratedStatsSnapshot, type GeneratedStatsSnapshot } from "@/lib/generated-stats/shared";
 import { drawRepository } from "@/lib/lotto";
 import { getRequestPreferences } from "@/lib/server-preferences";
 import { createPageMetadata, getSiteUrl, siteConfig } from "@/lib/site";
@@ -188,15 +188,15 @@ export default async function GeneratedStatsPage() {
               <span className="signal-row-dot" />
               <span>
                 {locale === "ko"
-                  ? "사이트에 저장된 현재 회차 생성 기록을 기준으로 집계하고, 최근 공개 세트는 별도로 보여줍니다."
-                  : "The crowd board is computed from the full current-round record set, with recent public cards shown separately."}
+                  ? "사이트에 저장된 현재 회차 생성 기록을 기준으로 집계한 통계입니다."
+                  : "The display summarizes records from the current round."}
               </span>
             </div>
           </div>
         </div>
       </section>
 
-      <GeneratedStatsDashboard snapshot={snapshot} />
+      <GeneratedStatsDashboard snapshot={toPublicGeneratedStatsSnapshot(snapshot)} />
     </div>
   );
 }
