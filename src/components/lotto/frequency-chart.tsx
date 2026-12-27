@@ -77,6 +77,16 @@ export function FrequencyChart({ title, stats, color }: FrequencyChartProps) {
           }}
         />
       </div>
+      <details className="mt-4 text-sm text-slate-300">
+        <summary className="cursor-pointer">차트 데이터 표 보기</summary>
+        <table className="mt-3 w-full text-left">
+          <caption className="sr-only">{title}</caption>
+          <thead><tr><th scope="col">번호</th><th scope="col">출현 횟수</th></tr></thead>
+          <tbody>{stats.map((item) => (
+            <tr key={item.number}><td>{item.number}</td><td>{item.frequency}회</td></tr>
+          ))}</tbody>
+        </table>
+      </details>
     </div>
   );
 }

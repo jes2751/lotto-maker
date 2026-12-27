@@ -27,7 +27,8 @@ const sections = [
     title: "2. 자동으로 수집될 수 있는 정보",
     body: [
       "브라우저 정보, 접속 시간, 방문 페이지, 기기 유형, IP 기반 대략적 지역 정보가 분석 또는 보안 목적에서 자동 수집될 수 있습니다.",
-      "이 정보는 서비스 사용 흐름을 파악하고 오류를 줄이기 위한 통계 목적으로 사용합니다."
+      "이 정보는 서비스 사용 흐름을 파악하고 오류를 줄이기 위한 통계 목적으로 사용합니다.",
+      "브라우저의 로컬 저장소에는 생성 기록을 구분하는 임의 식별값이 보관되며, 번호 생성 요청에 해당 식별값이 전송됩니다. 사이트 생성 기록에는 생성 번호, 방식, 대상 회차와 생성 시각이 포함될 수 있고 최근 생성 세트 화면에는 이 정보가 표시됩니다."
     ]
   },
   {
@@ -75,7 +76,10 @@ export default function PrivacyPage() {
           <h2 className="text-2xl font-semibold text-white">{section.title}</h2>
           <div className="mt-4 space-y-3 text-sm leading-7 text-slate-300">
             {section.body.map((item) => (
-              <p key={item}>{item}</p>
+              <p key={item}>{item.split(/(\[[^\]]+\]\(https:\/\/[^)]+\))/g).map((part, index) => {
+                const link = /^\[([^\]]+)\]\((https:\/\/[^)]+)\)$/.exec(part);
+                return link ? <a key={index} href={link[2]} className="underline text-teal">{link[1]}</a> : part;
+              })}</p>
             ))}
           </div>
         </section>

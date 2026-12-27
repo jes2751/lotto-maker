@@ -20,8 +20,12 @@ test("home page renders focused core sections", async () => {
   const html = renderToStaticMarkup(await HomePage());
 
   assert.match(html, /최신 회차/);
-  assert.match(html, /바로 번호 뽑기|지금 번호 뽑기/);
-  assert.match(html, /사람들 몰림 보기|사람들 선택/);
+  assert.match(html, /당첨 확인/);
+  assert.match(html, /사이트 생성 기록/);
+  assert.match(html, /1등 확률은 8,145,060분의 1로 동일합니다/);
+  const odd = localDraws[0].numbers.filter((number) => number % 2 !== 0).length;
+  assert.match(html, new RegExp(`이번 회차 홀수 ${odd}개 · 짝수 ${6 - odd}개`));
+  assert.doesNotMatch(html, /위험한 번호|기댓값.*극대화/);
 });
 
 test("generate page renders generator overview", async () => {
@@ -29,16 +33,19 @@ test("generate page renders generator overview", async () => {
 
   assert.match(html, /Playboard Mode/);
   assert.match(html, /generator-panel/);
-  assert.match(html, /혼합 추천|필터 추천/);
+  assert.match(html, /혼합 방식|필터 방식/);
+  assert.match(html, /모든 6개 번호 조합의 1등 당첨 확률은 동일합니다/);
+  assert.doesNotMatch(html, /독식 유리|재생성을 권장/);
 });
 
 test("generated stats page renders public stats copy", async () => {
   const html = renderToStaticMarkup(await GeneratedStatsPage());
 
-  assert.match(html, /사람들 선택|Crowd Board/);
-  assert.match(html, /신뢰 계약|Aggregation Scope/);
+  assert.match(html, /사이트 생성 통계|Generated records/);
+  assert.match(html, /집계 기준|Aggregation Scope/);
   assert.match(html, /집계 출처|Source/);
-  assert.match(html, /번호 생성하러 가기|Open generator/);
+  assert.match(html, /생성 세트 수|Generated sets/);
+  assert.doesNotMatch(html, /예상 당첨금|위험 번호|안전 구역|스마트 vs 군중/);
 });
 
 test("draw analysis hub page renders recent analysis cards", async () => {
