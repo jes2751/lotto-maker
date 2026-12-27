@@ -1,26 +1,9 @@
 import Link from "next/link";
 
-import { NumberSet } from "@/components/lotto/number-set";
-import { getStrategyLabel, type GeneratedStatsSnapshot } from "@/lib/generated-stats/shared";
+import { getStrategyLabel, type PublicGeneratedStatsSnapshot } from "@/lib/generated-stats/shared";
 
 interface GeneratedStatsDashboardProps {
-  snapshot: GeneratedStatsSnapshot;
-}
-
-function formatGeneratedAt(value: string) {
-  const parsed = new Date(value);
-
-  if (Number.isNaN(parsed.getTime())) {
-    return value;
-  }
-
-  return parsed.toLocaleString("ko-KR", {
-    month: "numeric",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Asia/Seoul"
-  });
+  snapshot: PublicGeneratedStatsSnapshot;
 }
 
 function formatSnapshotTime(value: string | null) {
@@ -43,7 +26,7 @@ function formatSnapshotTime(value: string | null) {
   });
 }
 
-function getSourceLabel(source: GeneratedStatsSnapshot["source"]) {
+function getSourceLabel(source: PublicGeneratedStatsSnapshot["source"]) {
   switch (source) {
     case "aggregate":
       return "저장된 집계";
@@ -54,7 +37,7 @@ function getSourceLabel(source: GeneratedStatsSnapshot["source"]) {
   }
 }
 
-function getSourceTone(source: GeneratedStatsSnapshot["source"]) {
+function getSourceTone(source: PublicGeneratedStatsSnapshot["source"]) {
   switch (source) {
     case "aggregate":
       return "border-teal/30 bg-teal/10 text-teal-200";
@@ -182,7 +165,7 @@ export function GeneratedStatsDashboard({ snapshot }: GeneratedStatsDashboardPro
           <p className="eyebrow text-teal">생성 기록 분포</p>
           <h2 className="section-subtitle mt-3 text-white">현재 회차 대상 세트의 번호별 출현 빈도</h2>
           <div className="mt-4 flex flex-wrap gap-2">
-            {["번호별 포함 횟수", "생성 방식 비율", "최근 공개 세트"].map((item, index) => (
+            {["번호별 포함 횟수", "생성 방식 비율"].map((item, index) => (
               <span key={item} className={index > 1 ? "spark-pill hidden md:inline-flex" : "spark-pill"}>
                 {item}
               </span>
@@ -279,45 +262,6 @@ export function GeneratedStatsDashboard({ snapshot }: GeneratedStatsDashboardPro
           </div>
         </div>
 
-        <div className="panel">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="eyebrow">최근 공개 세트</p>
-              <h2 className="section-subtitle mt-3 text-white">이번 회차에서 최근 생성된 공개 세트입니다</h2>
-            </div>
-            <Link href="/generate" className="secondary-button w-full sm:w-auto">
-              번호 생성하러 가기
-            </Link>
-          </div>
-
-          <div className="mt-6 space-y-4">
-            {view.recentRecords.map((record) => (
-              <article key={record.id} className="interactive-card">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-semibold text-white">{getStrategyLabel(record.strategy).replace("추천", "방식")}</p>
-                    <p className="mt-1 text-xs text-slate-400">
-                      {record.targetRound ? `${record.targetRound}회 대상` : "대상 회차 없음"} · {formatGeneratedAt(record.generatedAt)}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <NumberSet
-                    numbers={record.numbers}
-                    bonus={record.bonus ?? undefined}
-                    hrefBuilder={(value) => `/stats/numbers/${value}`}
-                  />
-                </div>
-
-              </article>
-            ))}
-            {view.recentRecords.length === 0 ? (
-              <div className="rounded-3xl border border-white/10 bg-slate-950/40 p-5 text-sm text-slate-400">
-                표시할 공개 생성 기록이 없습니다.
-              </div>
-            ) : null}
-          </div>
-        </div>
       </section>
     </div>
   );
