@@ -32,7 +32,7 @@ function ensureInteger(value: unknown, fieldName: string): number {
 }
 
 function validateNumberRange(value: number, fieldName: string) {
-  if (value < 1 || value > 45) {
+  if (!Number.isInteger(value) || value < 1 || value > 45) {
     throw new Error(`${fieldName} must be between 1 and 45.`);
   }
 }
@@ -72,6 +72,10 @@ export function validateDraw(draw: Draw): Draw {
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(draw.drawDate)) {
     throw new Error("drawDate must use YYYY-MM-DD.");
+  }
+  const date = new Date(`${draw.drawDate}T00:00:00Z`);
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== draw.drawDate) {
+    throw new Error("drawDate must be a valid calendar date.");
   }
 
   if (draw.numbers.length !== 6) {
@@ -152,7 +156,12 @@ export async function fetchOfficialDraw(round: number): Promise<Draw | null> {
     return null;
   }
 
-  return normalizeOfficialDraw(payload);
+  const draw = normalizeOfficialDraw(payload);
+  if (draw.round !== round) {
+    throw new Error("Official response did not match the requested draw round.");
+  }
+
+  return draw;
 }
 
 export async function fetchLatestOfficialDrawSince(lastKnownRound: number, maxLookahead = 4): Promise<Draw | null> {
