@@ -11,3 +11,5 @@ import "./remote-draws.test";
 import "./seo.test";
 import "./overlap.test";
 import "./data-integrity.test";
+
+import "./ad-review.test";
