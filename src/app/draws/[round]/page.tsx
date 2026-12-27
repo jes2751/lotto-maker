@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { DrawNavigationLink, formatDrawMoney, formatDrawWinners } from "@/components/lotto/draw-display";
 import { NumberSet } from "@/components/lotto/number-set";
 import { drawRepository } from "@/lib/lotto";
 import { createPageMetadata } from "@/lib/site";
@@ -36,14 +37,6 @@ export async function generateMetadata({ params }: DrawDetailPageProps): Promise
     descriptionKo: `${draw.round}회의 당첨번호, 추첨일, 보너스 번호, 당첨 요약 정보를 확인할 수 있습니다.`,
     descriptionEn: `Check the winning numbers, draw date, bonus number, and summary for round ${draw.round}.`
   });
-}
-
-function formatWonAmount(value?: number | null) {
-  if (!value) {
-    return "정보 없음";
-  }
-
-  return `${Math.round(value / 100000000)}억 원`;
 }
 
 export default async function DrawDetailPage({ params }: DrawDetailPageProps) {
@@ -120,15 +113,14 @@ export default async function DrawDetailPage({ params }: DrawDetailPageProps) {
               <p className="mt-2 text-lg font-semibold text-white md:text-xl">{draw.drawDate}</p>
             </div>
             <div className="kpi-cell">
-              <p className="text-xs uppercase tracking-[0.22em] text-muted">Winners</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{draw.winnerCount ?? 0}명</p>
+              <p className="text-xs uppercase tracking-[0.22em] text-muted">1등 당첨자</p>
+              <p className="mt-2 text-2xl font-semibold text-white">{formatDrawWinners(draw.winnerCount)}</p>
             </div>
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <Link
-              href={newerDraw ? `/draws/${newerDraw.round}` : "#"}
-              aria-disabled={!newerDraw}
+            <DrawNavigationLink
+              href={newerDraw ? `/draws/${newerDraw.round}` : null}
               className={[
                 "interactive-card text-sm",
                 newerDraw
@@ -137,10 +129,9 @@ export default async function DrawDetailPage({ params }: DrawDetailPageProps) {
               ].join(" ")}
             >
               {newerDraw ? `${newerDraw.round}회로 이동` : "더 최신 회차 없음"}
-            </Link>
-            <Link
-              href={olderDraw ? `/draws/${olderDraw.round}` : "#"}
-              aria-disabled={!olderDraw}
+            </DrawNavigationLink>
+            <DrawNavigationLink
+              href={olderDraw ? `/draws/${olderDraw.round}` : null}
               className={[
                 "interactive-card text-sm",
                 olderDraw
@@ -149,7 +140,7 @@ export default async function DrawDetailPage({ params }: DrawDetailPageProps) {
               ].join(" ")}
             >
               {olderDraw ? `${olderDraw.round}회로 이동` : "더 이전 회차 없음"}
-            </Link>
+            </DrawNavigationLink>
           </div>
         </div>
 
@@ -157,12 +148,12 @@ export default async function DrawDetailPage({ params }: DrawDetailPageProps) {
           <p className="eyebrow">요약</p>
           <div className="mt-4 space-y-3">
             <div className="kpi-cell">
-              <p className="text-xs uppercase tracking-[0.22em] text-muted">Top Prize</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{formatWonAmount(draw.firstPrize)}</p>
+              <p className="text-xs uppercase tracking-[0.22em] text-muted">1등 당첨금</p>
+              <p className="mt-2 text-xl font-semibold break-all text-white sm:text-2xl">{formatDrawMoney(draw.firstPrize)}</p>
             </div>
             <div className="kpi-cell">
-              <p className="text-xs uppercase tracking-[0.22em] text-muted">Total Prize</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{formatWonAmount(draw.totalPrize)}</p>
+              <p className="text-xs uppercase tracking-[0.22em] text-muted">총 판매금</p>
+              <p className="mt-2 text-xl font-semibold break-all text-white sm:text-2xl">{formatDrawMoney(draw.totalPrize)}</p>
             </div>
             <div className="soft-card text-sm leading-7 text-slate-300">
               번호별 통계, 회차 분석, 최신 결과 허브를 함께 보면 이 회차가 최근 흐름에서 어떤 위치에 있는지 더 잘 읽을 수 있습니다.
