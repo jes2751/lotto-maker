@@ -10,6 +10,13 @@ import GeneratePage from "../src/app/generate/page";
 import GeneratedStatsPage from "../src/app/generated-stats/page";
 import LottoBuyGuidePage from "../src/app/lotto-buy-guide/page";
 import HomePage from "../src/app/page";
+import PrivacyPage from "../src/app/privacy/page";
+import AdsPolicyPage from "../src/app/policies/ads/page";
+import TermsPage from "../src/app/terms/page";
+import AboutPage from "../src/app/about/page";
+import FAQPage from "../src/app/faq/page";
+import ContactPage from "../src/app/contact/page";
+import { readFileSync } from "node:fs";
 import StatsPage from "../src/app/stats/page";
 import NumberDetailPage from "../src/app/stats/numbers/[number]/page";
 import { createElement } from "react";
@@ -155,4 +162,29 @@ test("site navigation and metadata consistently distinguish site generated recor
   const metadata = await generateGeneratedStatsMetadata();
   assert.match(String(metadata.title), /사이트 생성 통계/);
   assert.doesNotMatch(String(metadata.title), /유저 통계/);
+});
+
+
+test("informational pages use consistent mobile reading layout and preserve Korean word boundaries", async () => {
+  for (const Page of [PrivacyPage, AdsPolicyPage, TermsPage, AboutPage, FAQPage, ContactPage]) {
+    const html = renderToStaticMarkup(await Page());
+    assert.match(html, /info-reading flex-col gap-4 px-4 py-6 sm:gap-8 sm:px-6 sm:py-12/);
+  }
+  const css = readFileSync("src/app/globals.css", "utf8");
+  assert.match(css, /\.info-reading:lang\(ko\)\s*\{\s*word-break:\s*keep-all;\s*overflow-wrap:\s*anywhere;/);
+});
+
+test("mobile navigation keeps all links and labeled compact footer groups", () => {
+  const header = renderToStaticMarkup(createElement(SiteHeader));
+  const footer = renderToStaticMarkup(createElement(SiteFooter));
+  assert.match(header, /<nav aria-label="주 메뉴"/);
+  assert.equal((header.match(/min-h-\[44px\]/g) ?? []).length, 6);
+  assert.match(header, /overflow-x-auto/);
+  assert.match(footer, /grid-cols-2/);
+  assert.match(footer, /col-span-2 min-w-0/);
+  assert.match(footer, /<nav aria-label="서비스"/);
+  assert.match(footer, /<nav aria-label="정책"/);
+  for (const path of ["/privacy", "/terms", "/policies/ads", "/contact", "/faq", "/about"]) {
+    assert.ok(footer.includes(`href="${path}"`), path);
+  }
 });
