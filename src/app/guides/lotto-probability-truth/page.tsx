@@ -77,6 +77,16 @@ export default function LottoProbabilityTruthPage() {
       </div>
 
       <section className="panel">
+        <h2 className="text-2xl font-semibold text-white">4. 공정한 추첨이라는 전제</h2>
+        <p className="mt-4 leading-8 text-slate-300">
+          위 계산은 가능한 모든 6개 조합이 같은 확률로 나오는 추첨을 가정합니다. 이는 추첨 장비나 운영의 공정성을 실제로 감사했다는 의미가 아닙니다. 수학에서 계산한 확률과 실제 기록에서 센 상대도수를 구분해야 합니다.
+        </p>
+        <p className="mt-4 text-sm leading-7 text-slate-300">
+          참고 자료: <a className="underline" href="https://www.dhlottery.co.kr/lt645/intro">동행복권 로또 6/45 공식 상품 안내(당첨 확률 항목)</a>, <a className="underline" href="https://openstax.org/books/introductory-statistics/pages/3-formula-review">OpenStax Introductory Statistics, 확률 공식 정리</a>. 공식 안내는 추첨 방식 확인용이며 구매 권유가 아닙니다.
+        </p>
+      </section>
+
+      <section className="panel">
         <p className="eyebrow">다음 단계</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link href="/stats" className="cta-button">
