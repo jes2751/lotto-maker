@@ -530,3 +530,24 @@ p {
 :root[data-theme="light"] .spark-pill {
   background: rgba(255, 255, 255, 0.84);
 }
+
+/* Responsive content and keyboard/motion accessibility. */
+:focus-visible {
+  outline: 3px solid #41c9c0;
+  outline-offset: 3px;
+}
+
+@media (max-width: 639px) {
+  .panel { padding: 1rem; }
+  .soft-card { padding: 1rem; }
+  .kpi-cell { min-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
