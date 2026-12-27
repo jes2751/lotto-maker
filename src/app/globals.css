@@ -531,6 +531,13 @@ p {
   background: rgba(255, 255, 255, 0.84);
 }
 
+/* Preserve Korean word boundaries on informational and policy pages; allow
+   long unbroken strings (e.g. external URLs) to wrap within the page. */
+.info-reading:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 /* Responsive content and keyboard/motion accessibility. */
 :focus-visible {
   outline: 3px solid #41c9c0;

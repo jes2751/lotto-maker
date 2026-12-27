@@ -61,10 +61,10 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-12">
+    <div className="mx-auto flex max-w-4xl info-reading flex-col gap-4 px-4 py-6 sm:gap-8 sm:px-6 sm:py-12">
       <section className="panel">
         <p className="eyebrow">Privacy</p>
-        <h1 className="mt-4 text-4xl font-semibold text-white">개인정보처리방침</h1>
+        <h1 className="mt-4 text-3xl font-semibold sm:text-4xl text-white">개인정보처리방침</h1>
         <p className="mt-4 leading-8 text-slate-300">
           이 페이지는 Lotto Maker Lab이 어떤 정보를 수집할 수 있는지, 쿠키와 외부 분석
           도구를 어떻게 사용하는지, 광고 도구 적용 시 어떤 기준으로 고지하는지를 설명합니다.
@@ -73,7 +73,7 @@ export default function PrivacyPage() {
 
       {sections.map((section) => (
         <section key={section.title} className="panel">
-          <h2 className="text-2xl font-semibold text-white">{section.title}</h2>
+          <h2 className="text-xl font-semibold sm:text-2xl text-white">{section.title}</h2>
           <div className="mt-4 space-y-3 text-sm leading-7 text-slate-300">
             {section.body.map((item) => (
               <p key={item}>{item.split(/(\[[^\]]+\]\(https:\/\/[^)]+\))/g).map((part, index) => {

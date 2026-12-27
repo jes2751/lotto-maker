@@ -17,10 +17,10 @@ const principles = [
 
 export default function AdsPolicyPage() {
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-12">
+    <div className="mx-auto flex max-w-4xl info-reading flex-col gap-4 px-4 py-6 sm:gap-8 sm:px-6 sm:py-12">
       <section className="panel">
         <p className="eyebrow">Ads Policy</p>
-        <h1 className="mt-4 text-4xl font-semibold text-white">광고 정책</h1>
+        <h1 className="mt-4 text-3xl font-semibold sm:text-4xl text-white">광고 정책</h1>
         <p className="mt-4 leading-8 text-slate-300">
           {siteConfig.name}은 Google AdSense 운영 정책과 사용자 경험을 함께 고려해 광고를
           검토합니다. 광고를 표시하는 경우에도 콘텐츠를 방해하거나 조회·통계 기능을 가리지 않는 원칙을 적용합니다.
@@ -28,7 +28,7 @@ export default function AdsPolicyPage() {
       </section>
 
       <section className="panel">
-        <h2 className="text-2xl font-semibold text-white">운영 원칙</h2>
+        <h2 className="text-xl font-semibold sm:text-2xl text-white">운영 원칙</h2>
         <ul className="mt-4 space-y-3 text-sm leading-7 text-slate-300">
           {principles.map((item) => (
             <li key={item}>- {item}</li>
@@ -37,7 +37,7 @@ export default function AdsPolicyPage() {
       </section>
 
       <section className="panel">
-        <h2 className="text-2xl font-semibold text-white">현재 상태</h2>
+        <h2 className="text-xl font-semibold sm:text-2xl text-white">현재 상태</h2>
         <ul className="mt-4 space-y-3 text-sm leading-7 text-slate-300">
           <li>- 광고 관련 코드와 ads.txt 파일이 있습니다. 이 사실 자체가 광고 심사 통과를 의미하지 않습니다.</li>
           {AD_REVIEW_HOLD && (

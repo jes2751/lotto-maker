@@ -54,12 +54,12 @@ export default function FaqPage() {
   };
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-12">
+    <div className="mx-auto flex max-w-4xl info-reading flex-col gap-4 px-4 py-6 sm:gap-8 sm:px-6 sm:py-12">
       <JsonLd data={structuredData} />
 
       <section className="panel">
         <p className="eyebrow">FAQ</p>
-        <h1 className="mt-4 text-4xl font-semibold text-white">자주 묻는 질문</h1>
+        <h1 className="mt-4 text-3xl font-semibold sm:text-4xl text-white">자주 묻는 질문</h1>
         <p className="mt-4 leading-8 text-slate-300">
           추천 기준, 통계 해석, 광고 노출, 데이터 반영 주기처럼 사용자가 자주 묻는 질문을
           먼저 정리했습니다.
@@ -72,14 +72,14 @@ export default function FaqPage() {
             <p className="text-xs uppercase tracking-[0.22em] text-slate-500">
               Question {index + 1}
             </p>
-            <h2 className="mt-3 text-2xl font-semibold text-white">{item.question}</h2>
+            <h2 className="mt-3 text-xl font-semibold sm:text-2xl text-white">{item.question}</h2>
             <p className="mt-4 text-sm leading-7 text-slate-300">{item.answer}</p>
           </article>
         ))}
       </section>
 
       <section className="panel">
-        <h2 className="text-2xl font-semibold text-white">추가 안내</h2>
+        <h2 className="text-xl font-semibold sm:text-2xl text-white">추가 안내</h2>
         <p className="mt-4 text-sm leading-7 text-slate-300">
           정책이나 운영 방식이 바뀌면 FAQ와 관련 정책 문서를 함께 수정합니다. 더 자세한
           운영 기준은{" "}
