@@ -10,3 +10,4 @@ import "./firestore-draw-sync.test";
 import "./remote-draws.test";
 import "./seo.test";
 import "./overlap.test";
+import "./data-integrity.test";
