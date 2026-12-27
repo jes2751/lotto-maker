@@ -38,7 +38,7 @@ export default async function GeneratePage() {
           <div className="flex flex-wrap items-center gap-3 text-sm text-slate-400">
             <span>대상 회차 {targetRound ? `${targetRound}회` : "준비 중"}</span>
             <span className="hidden text-white/20 sm:inline">•</span>
-            <span>생성 기록은 사이트 통계에 반영</span>
+            <span>저장에 성공한 생성 기록만 사이트 통계에 반영</span>
             <span className="hidden text-white/20 sm:inline">•</span>
             <span>실제 복권 구매 아님</span>
           </div>

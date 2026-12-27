@@ -148,10 +148,7 @@ export function GeneratedStatsDashboard({ snapshot }: GeneratedStatsDashboardPro
                       <div
                         className="progress-fill-teal"
                         style={{
-                          width: `${Math.max(
-                            item.totalGenerated > 0 ? Math.round((item.threePlusHits / item.totalGenerated) * 100) : 0,
-                            item.threePlusHits > 0 ? 6 : 0
-                          )}%`
+                          width: `${item.totalGenerated > 0 ? (item.threePlusHits / item.totalGenerated) * 100 : 0}%`
                         }}
                       />
                     </div>
