@@ -10,12 +10,12 @@ const primaryNavigation = [
   { href: "/check", label: "당첨 확인" },
   { href: "/draws", label: "회차" },
   { href: "/stats", label: "통계 허브" },
-  { href: "/generated-stats", label: "유저 통계" },
+  { href: "/generated-stats", label: "사이트 생성 통계" },
   { href: "/guides", label: "가이드" }
 ] as const;
 
 export function SiteHeader() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
 
   function isActive(href: string) {
     if (href === "/") {
@@ -45,7 +45,7 @@ export function SiteHeader() {
               {siteConfig.logoName}
             </Link>
             <p className="mt-1 hidden max-w-4xl text-sm leading-6 text-slate-400 sm:block">
-              최신 로또 당첨번호 확인, 번호 생성, 공식 통계와 사람들 선택 비교를 한 곳에서 보는 로또 서비스.
+              최신 로또 당첨번호와 공식 추첨 기록, 사이트 생성 통계를 구분해 확인할 수 있습니다.
             </p>
           </div>
 
