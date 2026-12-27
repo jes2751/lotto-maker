@@ -16,7 +16,7 @@ const content = {
         { href: "/generate", label: "번호 생성" },
         { href: "/draws", label: "회차 보기" },
         { href: "/stats", label: "통계" },
-        { href: "/generated-stats", label: "생성 통계" },
+        { href: "/generated-stats", label: "사이트 생성 통계" },
         { href: "/guides", label: "가이드" }
       ]
     },
