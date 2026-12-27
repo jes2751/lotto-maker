@@ -106,9 +106,9 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
       <section className="panel hero-panel flex flex-col gap-8">
         <div>
           <p className="eyebrow">로또 통계 허브</p>
-          <h1 className="section-title mt-4 text-gradient-silver">공식 당첨 기록으로 흐름을 판단하세요</h1>
+          <h1 className="section-title mt-4 text-gradient-silver">공식 당첨 기록과 통계</h1>
           <p className="body-large mt-4 max-w-4xl text-slate-300">
-            이 화면은 전체 로또 통계 지표를 한눈에 보여주는 메인 대시보드입니다. 전체적인 데이터 요약을 먼저 확인하시고, 하단의 주제별 심층 분석 카드를 통해 원하는 패턴으로 즉시 진입하세요.
+            역대 당첨 기록의 출현 빈도, 홀짝 비율과 합계 구간을 설명하는 통계입니다. 다음 추첨을 예측하는 자료는 아니며 모든 6개 번호 조합의 1등 당첨 확률은 동일합니다.
           </p>
         </div>
       </section>
@@ -154,7 +154,7 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
       <section id="recent-10-draw-analysis" className="grid gap-6 lg:grid-cols-2">
         <div className="panel">
           <p className="eyebrow">핵심 번호</p>
-          <h2 className="section-subtitle mt-3 text-white">{getPeriodLabel(selectedPeriod)}에서 먼저 봐야 할 번호</h2>
+          <h2 className="section-subtitle mt-3 text-white">{getPeriodLabel(selectedPeriod)}의 출현 빈도</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <FrequencyCard
               label="가장 자주 나온 번호"
@@ -201,7 +201,7 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="panel">
           <p className="eyebrow">최근 흐름</p>
-          <h2 className="section-subtitle mt-3 text-white">최근 10회에서 다시 튀는 번호</h2>
+          <h2 className="section-subtitle mt-3 text-white">최근 10회에서 반복 출현한 번호</h2>
           <div className="mt-6 flex flex-wrap gap-3">
             {selectedSummary.recentRepeatNumbers.map((item) => (
               <Link
@@ -217,12 +217,12 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
 
         <div className="panel">
           <p className="eyebrow">읽는 법</p>
-          <h2 className="section-subtitle mt-3 text-white">공식 당첨 기록을 판단 근거로 쓰는 기준</h2>
+          <h2 className="section-subtitle mt-3 text-white">공식 당첨 기록을 읽는 기준</h2>
           <div className="mt-6 grid gap-4">
             {[
-              "먼저 강한 번호를 잡고, 그 다음 최근 10회 쪽으로 시선을 옮기면 지금 바뀌는 흐름이 보입니다.",
-              "홀짝과 합계는 분위기를 읽는 기준이고, 번호 통계는 실제 선택 후보를 좁히는 기준입니다.",
-              "공식 데이터로 흐름을 잡고, 그 다음 우리 유저 데이터에서 많이 몰리는 번호인지까지 같이 보면 더 입체적으로 판단할 수 있습니다."
+              "전체 회차와 최근 10회 통계는 서로 다른 표본 범위를 사용합니다.",
+              "홀짝과 합계는 이미 나온 조합들의 분포를 나타냅니다. 개별 조합의 당첨 확률이 다르다는 뜻은 아닙니다.",
+              "공식 추첨 데이터와 사이트 생성 기록은 서로 다른 데이터입니다. 생성 기록은 실제 복권 구매 내역이 아닙니다."
             ].map((item) => (
               <article key={item} className="soft-card text-sm leading-7 text-slate-300">
                 {item}
@@ -238,8 +238,7 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
       <section className="panel mt-2">
         <h2 className="text-xl font-semibold text-white">로또 통계 분석 가이드</h2>
         <p className="mt-4 text-sm leading-7 text-slate-300">
-          과거의 로또 당첨 번호를 분석하는 것은 단순히 '다음에 확실히 나올 번호'를 예측하는 것이 아닙니다. 매 회차의 추첨은 독립 시행이므로 수학적 확률은 항상 동일합니다. 하지만 누적된 데이터를 통해 사람들이 어떤 번호를 선호하는지, 어떤 패턴(예: 특정 홀짝 비율, 합계 구간)이 평균적으로 자주 발생했는지를 파악할 수 있습니다. 
-          이러한 통계적 접근은 특정 번호 조합에 군중이 몰리는 현상(겹침 현상)을 회피하여, 만약 1등에 당첨되었을 때 수령할 당첨금의 기대 가치를 높이는 전략적인 선택을 돕습니다. '장기 흐름'을 통해 전체적인 출현 빈도를 확인하고, '최근 10회'를 통해 단기적인 번호 출현의 쏠림 현상을 분석해 보세요.
+          매 회차의 추첨은 독립 시행입니다. 과거 출현 빈도와 패턴은 이미 발생한 결과를 설명할 수 있지만 다음 추첨 결과나 당첨금을 예측하지 못합니다.
         </p>
       </section>
     </div>

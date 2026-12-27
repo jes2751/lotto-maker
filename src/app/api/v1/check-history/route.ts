@@ -2,25 +2,34 @@ import { NextResponse } from "next/server";
 import { drawRepository } from "@/lib/lotto";
 
 export async function POST(request: Request) {
+  let body: unknown;
+
   try {
-    const body = await request.json();
-    const numbers = body.numbers;
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { success: false, error: { message: "올바른 JSON 요청이 아닙니다." } },
+      { status: 400 }
+    );
+  }
 
-    if (!Array.isArray(numbers) || numbers.length !== 6) {
-      return NextResponse.json(
-        { success: false, error: { message: "올바른 번호 배열이 아닙니다." } },
-        { status: 400 }
-      );
-    }
+  const numbers = typeof body === "object" && body !== null && "numbers" in body ? body.numbers : null;
+  if (!Array.isArray(numbers) || numbers.length !== 6) {
+    return NextResponse.json(
+      { success: false, error: { message: "번호를 6개 입력해야 합니다." } },
+      { status: 400 }
+    );
+  }
 
-    const parsedNumbers = numbers.map(Number);
-    if (parsedNumbers.some((n) => Number.isNaN(n) || n < 1 || n > 45)) {
-      return NextResponse.json(
-        { success: false, error: { message: "1부터 45 사이의 번호를 입력해야 합니다." } },
-        { status: 400 }
-      );
-    }
+  if (numbers.some((n) => !Number.isInteger(n) || n < 1 || n > 45) || new Set(numbers).size !== 6) {
+    return NextResponse.json(
+      { success: false, error: { message: "1부터 45 사이의 서로 다른 정수 6개를 입력해야 합니다." } },
+      { status: 400 }
+    );
+  }
 
+  const parsedNumbers: number[] = numbers;
+  try {
     const draws = await drawRepository.getAll();
     const userSet = new Set(parsedNumbers);
 
