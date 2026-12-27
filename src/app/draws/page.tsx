@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { DrawNavigationLink, formatDrawMoney, formatDrawWinners } from "@/components/lotto/draw-display";
 import { NumberSet } from "@/components/lotto/number-set";
 import { drawRepository } from "@/lib/lotto";
 import { createPageMetadata } from "@/lib/site";
@@ -27,14 +28,6 @@ interface DrawsPageProps {
 }
 
 const DEFAULT_LIMIT = 12;
-
-function formatWonAmount(value?: number | null) {
-  if (!value) {
-    return "정보 없음";
-  }
-
-  return `${Math.round(value / 100000000)}억 원`;
-}
 
 function parsePositiveInteger(value: string | undefined, fallback: number) {
   const parsed = Number.parseInt(value ?? "", 10);
@@ -138,7 +131,9 @@ export default async function DrawsPage({ searchParams }: DrawsPageProps) {
             <form action="/draws" className="flex flex-col gap-3 sm:flex-row">
               <input type="hidden" name="limit" value={String(limit)} />
               {numberFilter.raw ? <input type="hidden" name="number" value={numberFilter.raw} /> : null}
+              <label htmlFor="archive-round" className="sr-only">회차 번호</label>
               <input
+                id="archive-round"
                 type="number"
                 min="1"
                 name="round"
@@ -153,7 +148,9 @@ export default async function DrawsPage({ searchParams }: DrawsPageProps) {
             <form action="/draws" className="flex flex-col gap-3 sm:flex-row">
               <input type="hidden" name="limit" value={String(limit)} />
               {roundQuery ? <input type="hidden" name="round" value={roundQuery} /> : null}
+              <label htmlFor="archive-number" className="sr-only">포함 번호 (1~45)</label>
               <input
+                id="archive-number"
                 type="number"
                 min="1"
                 max="45"
@@ -198,7 +195,7 @@ export default async function DrawsPage({ searchParams }: DrawsPageProps) {
               <div className="soft-card">
                 <p className="text-2xl font-semibold text-white">{searchedDraw.round}회</p>
                 <p className="mt-1 text-sm text-slate-400">{searchedDraw.drawDate}</p>
-                <p className="mt-4 text-sm text-slate-300">1등 당첨자 {searchedDraw.winnerCount ?? 0}명</p>
+                <p className="mt-4 text-sm text-slate-300">1등 당첨자 {formatDrawWinners(searchedDraw.winnerCount)}</p>
               </div>
               <div className="soft-card">
                 <NumberSet numbers={searchedDraw.numbers} bonus={searchedDraw.bonus} hrefBuilder={(value) => `/stats/numbers/${value}`} />
@@ -242,7 +239,7 @@ export default async function DrawsPage({ searchParams }: DrawsPageProps) {
                 <p className="mt-1 text-sm text-slate-400">{draw.drawDate}</p>
               </div>
               <div className="flex items-center gap-3">
-                <div className="text-sm text-slate-400">1등 당첨자 {draw.winnerCount ?? 0}명</div>
+                <div className="text-sm text-slate-400">1등 당첨자 {formatDrawWinners(draw.winnerCount)}</div>
                 <Link href={`/draws/${draw.round}`} className="secondary-button !px-4 !py-2">
                   상세 보기
                 </Link>
@@ -252,18 +249,17 @@ export default async function DrawsPage({ searchParams }: DrawsPageProps) {
               <NumberSet numbers={draw.numbers} bonus={draw.bonus} hrefBuilder={(value) => `/stats/numbers/${value}`} />
             </div>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <div className="kpi-cell text-sm text-slate-300">총 판매금: {formatWonAmount(draw.totalPrize)}</div>
-              <div className="kpi-cell text-sm text-slate-300">1등 당첨금: {formatWonAmount(draw.firstPrize)}</div>
+              <div className="kpi-cell text-sm text-slate-300">총 판매금: {formatDrawMoney(draw.totalPrize)}</div>
+              <div className="kpi-cell text-sm text-slate-300">1등 당첨금: {formatDrawMoney(draw.firstPrize)}</div>
             </div>
           </article>
         ))}
       </div>
 
       <section className="panel">
-        <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-slate-200">
-          <Link
-            href={buildDrawsHref({ offset: previousOffset, limit, round: roundQuery || undefined, number: numberFilter.raw || undefined })}
-            aria-disabled={offset === 0}
+        <nav aria-label="회차 목록 페이지 이동" className="flex flex-wrap items-center justify-center gap-2 text-sm text-slate-200">
+          <DrawNavigationLink
+            href={offset === 0 ? null : buildDrawsHref({ offset: previousOffset, limit, round: roundQuery || undefined, number: numberFilter.raw || undefined })}
             className={[
               "rounded-full border px-4 py-2 transition",
               offset === 0
@@ -272,7 +268,7 @@ export default async function DrawsPage({ searchParams }: DrawsPageProps) {
             ].join(" ")}
           >
             이전
-          </Link>
+          </DrawNavigationLink>
 
           {pageNumbers.map((page) => {
             const pageOffset = (page - 1) * limit;
@@ -295,9 +291,8 @@ export default async function DrawsPage({ searchParams }: DrawsPageProps) {
             );
           })}
 
-          <Link
-            href={buildDrawsHref({ offset: nextOffset, limit, round: roundQuery || undefined, number: numberFilter.raw || undefined })}
-            aria-disabled={!hasMore}
+          <DrawNavigationLink
+            href={hasMore ? buildDrawsHref({ offset: nextOffset, limit, round: roundQuery || undefined, number: numberFilter.raw || undefined }) : null}
             className={[
               "rounded-full border px-4 py-2 transition",
               !hasMore
@@ -306,8 +301,8 @@ export default async function DrawsPage({ searchParams }: DrawsPageProps) {
             ].join(" ")}
           >
             다음
-          </Link>
-        </div>
+          </DrawNavigationLink>
+        </nav>
       </section>
     </div>
   );

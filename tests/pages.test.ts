@@ -12,6 +12,11 @@ import LottoBuyGuidePage from "../src/app/lotto-buy-guide/page";
 import HomePage from "../src/app/page";
 import StatsPage from "../src/app/stats/page";
 import NumberDetailPage from "../src/app/stats/numbers/[number]/page";
+import { createElement } from "react";
+import { SiteFooter } from "../src/components/layout/site-footer";
+import { SiteHeader } from "../src/components/layout/site-header";
+import { formatDrawMoney, formatDrawWinners } from "../src/components/lotto/draw-display";
+import { generateMetadata as generateGeneratedStatsMetadata } from "../src/app/generated-stats/page";
 import { localDraws } from "../src/lib/data/local-draws";
 
 const latestRound = String(localDraws[0]?.round ?? "");
@@ -98,4 +103,55 @@ test("lotto buy guide page renders official buying info", async () => {
   assert.match(html, /구매 안내|Buying Guide/i);
   assert.match(html, /5천 원|KRW 5,000/i);
   assert.match(html, /동행복권 구매하기|Open Donghang Lottery/i);
+});
+
+test("draw display distinguishes missing information from zero and preserves exact amounts", () => {
+  for (const missing of [null, undefined]) {
+    assert.equal(formatDrawMoney(missing), "정보 없음");
+    assert.equal(formatDrawWinners(missing), "정보 없음");
+  }
+  assert.equal(formatDrawMoney(0), "0원");
+  assert.equal(formatDrawMoney(12_345_678_901), "12,345,678,901원");
+  assert.equal(formatDrawMoney(1), "1원");
+  assert.equal(formatDrawWinners(0), "0명");
+  assert.equal(formatDrawWinners(15), "15명");
+});
+
+test("archive search labels and pagination do not offer disabled navigation links", async () => {
+  const first = renderToStaticMarkup(await DrawsPage({ searchParams: Promise.resolve({}) }));
+  assert.match(first, /<label for="archive-round"[^>]*>회차 번호<\/label>/);
+  assert.match(first, /<input[^>]*id="archive-round"/);
+  assert.match(first, /<label for="archive-number"[^>]*>포함 번호 \(1~45\)<\/label>/);
+  assert.match(first, /<input[^>]*id="archive-number"/);
+  assert.match(first, /<nav aria-label="회차 목록 페이지 이동"/);
+  assert.match(first, /<span aria-disabled="true"[^>]*>이전<\/span>/);
+  assert.doesNotMatch(first, /<a[^>]*>이전<\/a>/);
+  assert.match(first, /<a[^>]*href="\/draws\?offset=12"[^>]*>다음<\/a>/);
+
+  const lastOffset = Math.floor((localDraws.length - 1) / 12) * 12;
+  const last = renderToStaticMarkup(await DrawsPage({ searchParams: Promise.resolve({ offset: String(lastOffset) }) }));
+  assert.match(last, /<span aria-disabled="true"[^>]*>다음<\/span>/);
+  assert.doesNotMatch(last, /<a[^>]*>다음<\/a>/);
+});
+
+test("detail boundary navigation and official amounts are accurately displayed", async () => {
+  const latest = renderToStaticMarkup(await DrawDetailPage({ params: Promise.resolve({ round: latestRound }) }));
+  assert.match(latest, /<span aria-disabled="true"[^>]*>더 최신 회차 없음<\/span>/);
+  assert.doesNotMatch(latest, /<a[^>]*href="#"[^>]*>더 최신 회차 없음<\/a>/);
+  assert.ok(latest.includes(formatDrawMoney(localDraws[0].totalPrize)));
+  assert.ok(latest.includes(formatDrawMoney(localDraws[0].firstPrize)));
+  assert.ok(latest.includes(formatDrawWinners(localDraws[0].winnerCount)));
+  const oldest = renderToStaticMarkup(await DrawDetailPage({ params: Promise.resolve({ round: String(localDraws.at(-1)?.round) }) }));
+  assert.match(oldest, /<span aria-disabled="true"[^>]*>더 이전 회차 없음<\/span>/);
+});
+
+test("site navigation and metadata consistently distinguish site generated records", async () => {
+  const header = renderToStaticMarkup(createElement(SiteHeader));
+  const footer = renderToStaticMarkup(createElement(SiteFooter));
+  assert.match(header, /사이트 생성 통계/);
+  assert.match(footer, /사이트 생성 통계/);
+  assert.doesNotMatch(header + footer, /유저 통계|사람들 선택 비교/);
+  const metadata = await generateGeneratedStatsMetadata();
+  assert.match(String(metadata.title), /사이트 생성 통계/);
+  assert.doesNotMatch(String(metadata.title), /유저 통계/);
 });

@@ -69,3 +69,33 @@ test("fetchOfficialDraw returns null when the official site responds with html",
     global.fetch = originalFetch;
   }
 });
+
+import * as drawSync from "../src/lib/data/draw-sync";
+import * as drawValidation from "../src/lib/data/draw-validation";
+import * as officialClient from "../src/lib/data/official-draw-client";
+import * as archiveSerialization from "../src/lib/data/archive-serialization";
+
+test("draw-sync compatibility facade preserves all public function identities", () => {
+  const expected = {
+    validateDraw: drawValidation.validateDraw,
+    normalizeOfficialDraw: drawValidation.normalizeOfficialDraw,
+    fetchOfficialDraw: officialClient.fetchOfficialDraw,
+    fetchLatestOfficialDrawSince: officialClient.fetchLatestOfficialDrawSince,
+    fetchNewOfficialDraws: officialClient.fetchNewOfficialDraws,
+    mergeDraws: archiveSerialization.mergeDraws,
+    shouldRunSundaySync: archiveSerialization.shouldRunSundaySync,
+    serializeDrawsModule: archiveSerialization.serializeDrawsModule,
+    serializeSeedDrawsModule: archiveSerialization.serializeSeedDrawsModule
+  };
+  assert.deepEqual(Object.keys(drawSync).sort(), Object.keys(expected).sort());
+  for (const [name, fn] of Object.entries(expected)) {
+    assert.equal(drawSync[name as keyof typeof drawSync], fn);
+  }
+});
+
+test("archive serialization preserves format and optional historical fields", () => {
+  const draw = { id: 1, round: 1, drawDate: "2002-12-07", numbers: [10, 23, 29, 33, 37, 40], bonus: 16, totalPrize: 0, firstPrize: null, winnerCount: 1 };
+  const expected = 'import type { Draw } from "@/types/lotto";\n\nexport const localDraws: Draw[] = [\n  { id: 1, round: 1, drawDate: "2002-12-07", numbers: [10, 23, 29, 33, 37, 40], bonus: 16, totalPrize: 0, winnerCount: 1 }\n];\n';
+  assert.equal(drawSync.serializeDrawsModule([draw], "localDraws"), expected);
+  assert.equal(drawSync.serializeSeedDrawsModule([draw]), expected.replace("localDraws", "seedDraws"));
+});

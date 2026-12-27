@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { siteConfig } from "@/lib/site";
+import { AD_REVIEW_HOLD } from "@/components/ads/review-hold";
 
 export const metadata: Metadata = {
   title: `광고 정책 | ${siteConfig.name}`,
@@ -11,7 +12,7 @@ const principles = [
   "광고 영역은 항상 '광고'로 표시하고, 일반 콘텐츠와 명확히 구분합니다.",
   "광고를 클릭하도록 유도하는 문구, 버튼, 오해를 줄 수 있는 인터페이스는 사용하지 않습니다.",
   "추천 결과, 통계 데이터, 회차 조회 같은 핵심 기능 앞을 광고로 막지 않습니다.",
-  "Google AdSense가 실제로 설정되기 전까지 광고 영역은 화면에 노출하지 않습니다."
+  "내용이 없거나 정보가 충분하지 않은 화면, 미리보기·테스트 환경에는 광고를 표시하지 않습니다."
 ];
 
 export default function AdsPolicyPage() {
@@ -22,8 +23,7 @@ export default function AdsPolicyPage() {
         <h1 className="mt-4 text-4xl font-semibold text-white">광고 정책</h1>
         <p className="mt-4 leading-8 text-slate-300">
           {siteConfig.name}은 Google AdSense 운영 정책과 사용자 경험을 함께 고려해 광고를
-          배치합니다. 광고는 콘텐츠를 방해하지 않는 범위에서만 노출하며, 추천 결과나 통계
-          기능보다 앞세우지 않습니다.
+          검토합니다. 광고를 표시하는 경우에도 콘텐츠를 방해하거나 조회·통계 기능을 가리지 않는 원칙을 적용합니다.
         </p>
       </section>
 
@@ -39,9 +39,12 @@ export default function AdsPolicyPage() {
       <section className="panel">
         <h2 className="text-2xl font-semibold text-white">현재 상태</h2>
         <ul className="mt-4 space-y-3 text-sm leading-7 text-slate-300">
-          <li>- 광고 컴포넌트와 `ads.txt` 준비는 완료되어 있습니다.</li>
-          <li>- 실제 AdSense 퍼블리셔 ID와 슬롯 ID가 설정되기 전까지 광고는 비노출 상태입니다.</li>
+          <li>- 광고 관련 코드와 ads.txt 파일이 있습니다. 이 사실 자체가 광고 심사 통과를 의미하지 않습니다.</li>
+          {AD_REVIEW_HOLD && (
+            <li>- 광고 표시와 광고 스크립트 실행은 검토를 마칠 때까지 비활성화되어 있습니다.</li>
+          )}
           <li>- 광고 운영 방식이 바뀌면 이 페이지와 개인정보처리방침을 함께 갱신합니다.</li>
+          <li>- <a className="underline" href="https://support.google.com/adsense/answer/10502938?hl=ko">Google 게시자 정책</a> 및 <a className="underline" href="https://support.google.com/publisherpolicies/answer/48182?hl=ko">AdSense 프로그램 정책</a>을 참고합니다.</li>
         </ul>
       </section>
     </div>

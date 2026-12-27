@@ -1,9 +1,10 @@
 import Script from "next/script";
+import { AD_REVIEW_HOLD } from "./review-hold";
 
 const clientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
 
 export function AdSenseScript() {
-  if (!clientId) {
+  if (AD_REVIEW_HOLD || !clientId) {
     return null;
   }
 

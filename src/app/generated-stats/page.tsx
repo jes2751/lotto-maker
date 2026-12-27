@@ -70,7 +70,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return createPageMetadata({
     locale,
     path: "/generated-stats",
-    titleKo: "사이트 생성 통계 - 유저 통계",
+    titleKo: "사이트 생성 통계",
     titleEn: "Generated records - Generated Stats",
     descriptionKo:
       "사이트에서 생성된 세트의 번호별 포함 횟수, 생성 방식 분포와 집계 기준을 확인합니다.",
