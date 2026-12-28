@@ -18,3 +18,5 @@ import "./contact-support.test";
 import "./research-distributions.test";
 import "./synthetic-research.test";
 import "./local-qr.test";
+
+import "./release-safety.test";

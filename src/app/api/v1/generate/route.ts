@@ -170,7 +170,7 @@ export async function POST(request: Request) {
             expiresAt: Date.now() + 5 * 60 * 1000 // Cache for 5 minutes
           };
         } catch (err) {
-          console.warn("[generated-stats] failed to fetch round stats for overlap calculation", err);
+          console.warn("[generated-stats] failed to fetch round stats for overlap calculation");
         }
       }
     }
@@ -227,7 +227,7 @@ export async function POST(request: Request) {
           requestId
         });
       } catch (recordError) {
-        console.error("Failed to record generated stats during generate route:", recordError);
+        console.error("Failed to record generated stats during generate route");
       }
     }
 
@@ -235,7 +235,7 @@ export async function POST(request: Request) {
   } catch (error) {
     return jsonError(
       "GENERATION_ERROR",
-      error instanceof Error ? error.message : "Failed to generate lottery numbers."
+      "번호 생성에 실패했습니다. 입력 조건을 확인하고 다시 시도해 주세요."
     );
   }
 }

@@ -75,7 +75,7 @@ export async function POST(request: Request) {
       }
     });
   } catch (error) {
-    console.error("Check history api error:", error);
+    console.error("Check history api error");
     return NextResponse.json(
       { success: false, error: { message: "데이터 처리 중 오류가 발생했습니다." } },
       { status: 500 }

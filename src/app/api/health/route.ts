@@ -24,7 +24,7 @@ export async function GET() {
       version: "1.0.0"
     });
   } catch (error) {
-    console.error("Draw archive health check failed", error);
+    console.error("Draw archive health check failed");
     return jsonError("ARCHIVE_UNAVAILABLE", "Draw archive is unavailable.", 503);
   }
 }

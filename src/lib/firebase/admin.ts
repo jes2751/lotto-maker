@@ -341,7 +341,7 @@ export async function upsertLottoDrawRecords(draws: Draw[]) {
     });
 
     if (!response.ok) {
-      throw new Error(`Firestore draw commit failed with status ${response.status}: ${await response.text()}`);
+      throw new Error(`Firestore draw commit failed with status ${response.status}.`);
     }
   }
 
@@ -961,7 +961,7 @@ export async function saveGeneratedRoundStatsSnapshot(targetRound: number, snaps
   });
 
   if (!response.ok) {
-    throw new Error(`Firestore generated round stats save failed with status ${response.status}: ${await response.text()}`);
+    throw new Error(`Firestore generated round stats save failed with status ${response.status}.`);
   }
 }
 
@@ -1025,7 +1025,7 @@ async function saveGeneratedRecordsWithAdmin(
   });
 
   if (!response.ok) {
-    throw new Error(`Firestore generated records save failed with status ${response.status}: ${await response.text()}`);
+    throw new Error(`Firestore generated records save failed with status ${response.status}.`);
   }
 
   return {
@@ -1092,7 +1092,7 @@ export async function saveGeneratedRecords(input: SaveGeneratedRecordsInput): Pr
       try {
         await refreshGeneratedRoundStatsWithAdmin(saved.targetRound, input.latestDraw, committedAt);
       } catch (error) {
-        console.warn("[generated-stats] failed to refresh round aggregate after save", error);
+        console.warn("[generated-stats] failed to refresh round aggregate after save");
       }
     }
 

@@ -39,7 +39,7 @@ export async function getGeneratedStatsSnapshot(latestDraw: Draw | null): Promis
         source: "aggregate"
       };
     } catch (error) {
-      console.warn("[generated-stats] failed to backfill aggregate snapshot", error);
+      console.warn("[generated-stats] failed to backfill aggregate snapshot");
     }
   }
 
