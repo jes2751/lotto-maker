@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 
-import { siteConfig } from "@/lib/site";
+import { createPageMetadata, siteConfig } from "@/lib/site";
 import { AD_REVIEW_HOLD } from "@/components/ads/review-hold";
 
-export const metadata: Metadata = {
-  title: `광고 정책 | ${siteConfig.name}`,
-  description: `${siteConfig.name}의 광고 게재 기준, 무효 트래픽 방지 원칙 및 광고 기능의 운영 상태를 안내합니다.`
-};
+export const metadata: Metadata = createPageMetadata({
+  locale: "ko",
+  path: "/policies/ads",
+  titleKo: "광고 정책",
+  titleEn: "Advertising Policy",
+  descriptionKo: `${siteConfig.name}의 광고 게재 기준, 무효 트래픽 방지 원칙 및 광고 기능의 운영 상태를 안내합니다.`,
+  descriptionEn: `${siteConfig.name}'s ad placement, invalid traffic prevention, and advertising operation policy.`
+});
 
 const principles = [
   "광고 게재 영역에는 식별 표시를 적용하고, 본문 콘텐츠 및 서비스 인터페이스와 시각적으로 구분합니다.",
