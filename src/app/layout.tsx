@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   title: siteConfig.seoNameKo,
   description: siteConfig.descriptionKo,
   keywords: siteConfig.keywordsKo,
+  icons: { icon: [{ url: "/brand-mark.svg", type: "image/svg+xml", sizes: "any" }] },
   alternates: {
     canonical: getAbsoluteUrl("/"),
     languages: {
