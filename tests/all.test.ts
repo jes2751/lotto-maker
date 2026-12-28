@@ -13,3 +13,5 @@ import "./overlap.test";
 import "./data-integrity.test";
 import "./firestore-codec.test";
 import "./ad-review.test";
+
+import "./contact-support.test";
