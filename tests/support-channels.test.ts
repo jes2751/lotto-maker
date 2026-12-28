@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ContactView } from "../src/components/support/contact-view";
+import { PrivacyView } from "../src/components/support/privacy-view";
 import { createRequire } from "node:module";
 // Existing project @types/node is v20; the test runner uses Node 24 (node:sqlite).
 interface SqlStatement {
@@ -11,7 +15,7 @@ interface SqlStatement {
 interface SqlDatabase {exec(sql:string):void;prepare(sql:string):SqlStatement;close():void}
 const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as {DatabaseSync:new(path:string)=>SqlDatabase};
 import type { Statement,SupportDb,SupportConfig,SupportEnv } from "../src/lib/support/config";
-import { parseSupportConfig } from "../src/lib/support/config";
+import { parseSupportConfig,publicSupportState } from "../src/lib/support/config";
 import { submitSupport,statusSupport,adminSupport } from "../src/lib/support/handlers";
 import { d1Store, GENERAL_RETENTION_SECONDS } from "../src/lib/support/store";
 import { verifyOwner,verifyTurnstile } from "../src/lib/support/security";
@@ -36,10 +40,10 @@ function database(){
 }
 function env(db:SupportDb):SupportEnv{
   return {SUPPORT_DB:db,SUPPORT_OPERATION_APPROVED:"1",SUPPORT_LOGGING_REVIEWED:"1",SUPPORT_RATE_RULES_READY:"1",
-    SUPPORT_ADMIN_ENABLED:"1",SUPPORT_GENERAL_ENABLED:"1",SUPPORT_GENERAL_RETENTION_READY:"1",SUPPORT_RIGHTS_ENABLED:"1",SUPPORT_RIGHTS_PROCESS_APPROVED:"1",
+    SUPPORT_ADMIN_ENABLED:"1",SUPPORT_GENERAL_ENABLED:"1",SUPPORT_GENERAL_RETENTION_READY:"1",SUPPORT_RIGHTS_ENABLED:"1",SUPPORT_RIGHTS_PROCESS_APPROVED:"1",SUPPORT_RIGHTS_STATUS_ENABLED:"1",SUPPORT_POLICY_PUBLISHED:"1",
     SUPPORT_ORIGIN:"https://lotto-maker.cloud",SUPPORT_ACCESS_ISSUER:"https://example-team.cloudflareaccess.com",SUPPORT_ACCESS_AUDIENCE:"a".repeat(64),
     SUPPORT_OWNER_SUB:"synthetic-owner-id",SUPPORT_TURNSTILE_SITEKEY:"synthetic-test-key",SUPPORT_TURNSTILE_SECRET:"synthetic-secret",
-    SUPPORT_OPERATOR:"Synthetic test operator",SUPPORT_PRIVACY_NOTICE:"Synthetic retention, processing and contact notice, not a production setting.",SUPPORT_RIGHTS_PROCEDURE:"Synthetic owner verification and response procedure."};
+    SUPPORT_OPERATOR:"Synthetic test operator",SUPPORT_ALTERNATE_RIGHTS_CHANNEL:"Synthetic monitored alternative contact.",SUPPORT_PRIVACY_NOTICE:"Synthetic retention, processing and contact notice, not a production setting.",SUPPORT_RIGHTS_PROCEDURE:"Synthetic owner verification and response procedure."};
 }
 const now=2030000000;
 function request(path:string,body:unknown,origin="https://lotto-maker.cloud",host=origin){
@@ -221,5 +225,38 @@ test("keyset paging preserves all same-time pending records and general records;
   assert.equal((await store.listRights("terminal")).rows.length,1);
   assert.equal((await store.rightsAudit(id)).length,2);
   assert.equal((await adminSupport(request("admin",{action:"list",channel:"rights",group:"pending",cursor:{at:-1,id}}),config,deps)).status,400);
+  sql.close();
+});
+
+test("published policy and existing receipt lookup survive suspension of new intake independently",async()=>{
+  const {db,sql}=database(),full=env(db),config=parseSupportConfig(full)!;
+  assert.equal(config.rightsStatus,true);
+  const intake=await submitSupport(request("submit",{kind:"rights",category:"withdraw-consent",message:"synthetic request",token:"first-token"}),config,deps);
+  assert.equal(intake.status,201);const receipt=await intake.json();
+  const suspended={...full,SUPPORT_GENERAL_ENABLED:"0",SUPPORT_RIGHTS_ENABLED:"0"};
+  const suspendedConfig=parseSupportConfig(suspended)!;
+  assert.equal(suspendedConfig.rights,false);assert.equal(suspendedConfig.general,false);assert.equal(suspendedConfig.rightsStatus,true);
+  assert.equal((await submitSupport(request("submit",fixture),suspendedConfig,deps)).status,503);
+  assert.equal((await submitSupport(request("submit",{kind:"rights",category:"access",message:"synthetic request",token:"new-token"}),suspendedConfig,deps)).status,503);
+  const status=await statusSupport(request("status",{receipt:receipt.receipt,code:receipt.code,token:"lookup-token"}),suspendedConfig,deps);
+  assert.equal(status.status,200);assert.deepEqual(await status.json(),{status:"received"});
+  const state=publicSupportState(suspended,"lotto-maker.cloud");
+  const contact=renderToStaticMarkup(createElement(ContactView,{state})), privacy=renderToStaticMarkup(createElement(PrivacyView,{state}));
+  assert.match(contact,/신규 온라인 접수 일시 중단/);assert.match(contact,/Synthetic monitored alternative contact/);
+  assert.equal((contact.match(/<form /g)??[]).length,1);
+  assert.match(contact,/name="code"/);assert.doesNotMatch(contact,/name="message"/);
+  assert.match(privacy,/Synthetic retention/);assert.match(privacy,/SHA-256 해시/);assert.match(privacy,/15분간/);
+  assert.match(privacy,/신규 권리 행사 온라인 접수: 중단/);assert.match(privacy,/기존 접수 상태 조회: 운영/);
+  const outage=publicSupportState({...suspended,SUPPORT_DB:undefined,SUPPORT_ADMIN_ENABLED:"0",SUPPORT_TURNSTILE_SECRET:""},"lotto-maker.cloud");
+  assert.equal(outage.rightsStatus,false);assert.equal(outage.sitekey,"");
+  const fallback=renderToStaticMarkup(createElement(ContactView,{state:outage}));
+  assert.match(fallback,/Synthetic monitored alternative contact/);assert.match(fallback,/온라인 상태 조회를 운영하지 않는 동안/);
+  assert.doesNotMatch(fallback,/<form/);
+  assert.match(renderToStaticMarkup(createElement(PrivacyView,{state:outage})),/Synthetic retention/);
+  const initial=publicSupportState({},"lotto-maker.cloud"),preview=publicSupportState(full,"preview.workers.dev");
+  assert.equal(initial.policy,null);assert.equal(preview.policy,null);assert.equal(preview.sitekey,"");
+  assert.doesNotMatch(renderToStaticMarkup(createElement(ContactView,{state:initial})),/<form|Synthetic monitored/);
+  assert.equal(parseSupportConfig({...full,SUPPORT_RIGHTS_STATUS_ENABLED:"0"})?.rights,false);
+  assert.equal(parseSupportConfig({...full,SUPPORT_POLICY_PUBLISHED:"0"})?.rightsStatus,false);
   sql.close();
 });

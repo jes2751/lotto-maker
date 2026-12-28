@@ -48,7 +48,7 @@ export async function submitSupport(request:Request,config:SupportConfig|null,de
   }catch(error){return error instanceof InvalidInput?invalid():unavailable();}
 }
 export async function statusSupport(request:Request,config:SupportConfig|null,deps:SupportDeps={}):Promise<Response>{
-  if(!enabledOnUrl(config,request.url)||!config.rights)return unavailable();
+  if(!enabledOnUrl(config,request.url)||!config.rightsStatus)return unavailable();
   try{
     const data=await strictBody(request,config.origin);
     exactKeys(data,["receipt","code","token"]);
