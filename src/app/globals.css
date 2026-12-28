@@ -536,6 +536,7 @@ p {
 .info-reading:lang(ko) {
   word-break: keep-all;
   overflow-wrap: anywhere;
+  text-align: start;
 }
 
 /* Responsive content and keyboard/motion accessibility. */
@@ -548,6 +549,19 @@ p {
   .panel { padding: 1rem; }
   .soft-card { padding: 1rem; }
   .kpi-cell { min-width: 0; }
+  .info-reading p:not(.eyebrow),
+  .info-reading li {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    text-wrap: wrap;
+  }
+  .info-reading h1,
+  .info-reading h2 {
+    line-height: 1.35;
+  }
+  .info-reading .panel .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.625rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
