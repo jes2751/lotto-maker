@@ -28,8 +28,8 @@ test("policy states the review hold without suggesting approval", () => {
   assert.doesNotMatch(html, /심사 통과했습니다/);
 });
 
-test("privacy policy distinguishes processing scope, local and server data, and unconfirmed settings", () => {
-  const html = renderToStaticMarkup(createElement(PrivacyPage));
+test("privacy policy distinguishes processing scope, local and server data, and unconfirmed settings", async () => {
+  const html = renderToStaticMarkup(await PrivacyPage());
   assert.match(html, /개인정보 처리의 목적 및 범위/);
   assert.match(html, /처리 항목 및 수집 방법/);
   assert.match(html, /서버에 보관된 기록까지 함께 삭제되는 것은 아닙니다/);
@@ -51,8 +51,8 @@ test("probability guides identify assumptions and link educational sources", () 
   assert.match(probability, /https:\/\/www.dhlottery.co.kr/);
 });
 
-test("privacy policy reflects disabled QR and separate server comparison", () => {
-  const html = renderToStaticMarkup(createElement(PrivacyPage));
+test("privacy policy reflects disabled QR and separate server comparison", async () => {
+  const html = renderToStaticMarkup(await PrivacyPage());
   assert.match(html, /QR 사진 및 카메라 판독은 공식 티켓 형식과 실제 기기 검증이 완료될 때까지 제공하지 않습니다/);
   assert.match(html, /입력한 번호를 서버에 전송하거나 저장하지 않습니다/);
 });
