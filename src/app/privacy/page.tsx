@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 import { createPageMetadata } from "@/lib/site";
+import { headers } from "next/headers";
+import { getSupportConfig } from "@/lib/support/config";
 import { AD_REVIEW_HOLD } from "@/components/ads/review-hold";
 
 export const metadata: Metadata = {
@@ -16,7 +18,8 @@ export const metadata: Metadata = {
   })
 };
 
-const sections = [
+export const dynamic = "force-dynamic";
+function sectionsFor(general:boolean, rights:boolean, operator:string, procedure:string, privacyNotice:string) { return [
   {
     title: "1. 개인정보 처리의 목적 및 범위",
     body: [
@@ -56,19 +59,28 @@ const sections = [
     title: "5. 개인정보 보유·이용 및 파기 관련 안내",
     body: [
       "서버에 보관되는 생성 기록, 접속 로그 등은 정보 유형과 운영 목적에 따라 보유기간과 파기 절차가 달라질 수 있습니다. 구체적인 보유기간, 파기 기준, 백업 및 제3자 제공 범위는 운영 환경을 확인한 후 명시할 예정입니다.",
-      "브라우저 데이터 삭제는 이용자의 기기 내 저장 정보에 적용됩니다. 서버 보관 기록의 열람, 정정·삭제, 처리정지 등 개인정보 권리 행사와 관련한 정식 지원 채널은 현재 준비 중이며, 접수 기능이 운영되고 있지 않습니다."
+      "브라우저 데이터 삭제는 이용자의 기기 내 저장 정보에 적용됩니다.",
+      rights ? "개인정보 권리 행사 요청은 별도 접수 후 본인 또는 대리인 확인 및 안전한 응답 절차를 따릅니다. 조회 코드는 상태 확인용이며 본인 확인 수단은 아닙니다." : "서버 보관 기록의 열람, 정정·삭제, 처리정지 등 개인정보 권리 행사와 관련한 정식 지원 채널은 준비 중이며, 접수 기능이 운영되고 있지 않습니다.",
+      general ? "일반 건의의 분류, 관련 화면, 자유기재 내용과 접수 시각을 전용 D1 저장소에 보관하며 30일이 지나면 조회에서 제외하고 파기 절차를 진행합니다. 일반 건의에는 개별 응답하지 않습니다." : "일반 건의 접수는 운영되지 않습니다."
     ]
   },
   {
     title: "6. 정보주체 문의 및 정책 변경",
     body: [
-      "정식 문의 채널의 준비 상태는 [문의 및 운영 안내](https://lotto-maker.cloud/contact)에서 확인할 수 있습니다. 문의 안내 화면은 입력 예시이며 실제 접수 또는 조회를 제공하지 않습니다. 정식 채널이 개설되면 담당자 연락처와 권리 행사 방법을 안내할 예정입니다.",
+      "문의 및 권리 행사 채널 상태는 [문의 및 운영 안내](https://lotto-maker.cloud/contact)에서 확인할 수 있습니다.",
+      general || rights ? `처리 담당: ${operator}. 접수 기능을 운영하는 경우 보안 확인을 위해 Cloudflare Turnstile을 이용하며 생성 기록과 별도로 처리합니다. 자유기재란에 개인정보나 비밀정보를 입력하지 마세요.` : "현재 실제 접수 또는 조회를 제공하지 않습니다. 정식 채널이 개설되면 담당자 연락처와 권리 행사 방법을 안내할 예정입니다.",
+      general || rights ? privacyNotice : "추가 접수 기능은 아직 운영되지 않습니다.",
+      rights ? `권리 행사 절차 및 안전한 응답 방법: ${procedure}` : "권리 행사 담당자 연락 수단, 확인·응답, 보유 및 파기 절차는 확정 후 공개할 예정입니다.",
       "개인정보 처리 항목, 외부 서비스 또는 운영 정책이 변경되는 경우 관련 내용을 이 페이지에 반영합니다."
     ]
   }
-];
+]; }
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const config=getSupportConfig();
+  const h=config?await headers():null;
+  const ready=h?.get("host")===config?.hostname?config:null;
+  const sections=sectionsFor(ready?.general??false,ready?.rights??false,ready?.operator??"",ready?.rightsProcedure??"",ready?.privacyNotice??"");
   return (
     <div className="mx-auto flex max-w-4xl info-reading flex-col gap-4 px-4 py-6 sm:gap-8 sm:px-6 sm:py-12">
       <section className="panel">
