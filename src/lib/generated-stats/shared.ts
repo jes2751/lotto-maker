@@ -111,6 +111,48 @@ export interface GeneratedStatsSnapshot {
   sourceRecordCount: number;
 }
 
+export interface PublicGeneratedStatsSnapshot {
+  view: Omit<GeneratedStatsViewModel, "recentRecords">;
+  source: GeneratedStatsSnapshot["source"];
+  computedAt: string | null;
+  sourceRecordCount: number;
+}
+
+/** Public display data is explicitly projected, independent of the storage format. */
+export function toPublicGeneratedStatsSnapshot(snapshot: GeneratedStatsSnapshot): PublicGeneratedStatsSnapshot {
+  const { view } = snapshot;
+  const projectFrequency = ({ number, count, percentage }: NumberUsageSummary) => ({ number, count, percentage });
+  return {
+    source: snapshot.source,
+    computedAt: snapshot.computedAt,
+    sourceRecordCount: snapshot.sourceRecordCount,
+    view: {
+      currentTargetRound: view.currentTargetRound,
+      latestEvaluatedRound: view.latestEvaluatedRound,
+      currentTotalGenerated: view.currentTotalGenerated,
+      threePlusHitCount: view.threePlusHitCount,
+      strategyBoard: view.strategyBoard.map(
+        ({ strategy, totalGenerated, bestMatch, threePlusHits, fourPlusHits, bonusHits, averageMatch, sharePercentage }) =>
+          ({ strategy, totalGenerated, bestMatch, threePlusHits, fourPlusHits, bonusHits, averageMatch, sharePercentage })
+      ),
+      currentStrategyTotals: view.currentStrategyTotals.map(({ strategy, totalGenerated, sharePercentage }) =>
+        ({ strategy, totalGenerated, sharePercentage })
+      ),
+      currentTopNumbers: view.currentTopNumbers.map(projectFrequency),
+      currentBottomNumbers: view.currentBottomNumbers.map(projectFrequency),
+      matchDistribution: view.matchDistribution.map(({ label, count, percentage }) => ({ label, count, percentage })),
+      overlapDistribution: {
+        safe: view.overlapDistribution.safe,
+        warning: view.overlapDistribution.warning,
+        danger: view.overlapDistribution.danger,
+        safePercentage: view.overlapDistribution.safePercentage,
+        warningPercentage: view.overlapDistribution.warningPercentage,
+        dangerPercentage: view.overlapDistribution.dangerPercentage
+      }
+    }
+  };
+}
+
 const strategyOrder: GenerationStrategy[] = ["mixed", "frequency", "filter", "random"];
 
 export function getStrategyLabel(strategy: GenerationStrategy) {

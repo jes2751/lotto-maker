@@ -50,7 +50,7 @@ const links = [
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8 px-6 py-12">
+    <div className="mx-auto flex max-w-5xl info-reading flex-col gap-4 px-4 py-6 sm:gap-8 sm:px-6 sm:py-12">
       <section className="panel hero-panel grid gap-6">
         <div>
           <p className="eyebrow">About</p>
@@ -82,14 +82,14 @@ export default function AboutPage() {
       <section className="grid gap-4 md:grid-cols-2">
         {sections.map((item) => (
           <article key={item.title} className="panel">
-            <h2 className="text-2xl font-semibold text-white">{item.title}</h2>
+            <h2 className="text-xl font-semibold sm:text-2xl text-white">{item.title}</h2>
             <p className="mt-4 text-sm leading-7 text-slate-300">{item.body}</p>
           </article>
         ))}
       </section>
 
       <section className="panel">
-        <h2 className="text-2xl font-semibold text-white">바로 가기</h2>
+        <h2 className="text-xl font-semibold sm:text-2xl text-white">바로 가기</h2>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300">
           FAQ, Contact, Privacy, Terms, Ads Policy를 통해 필요한 정보를 빠르게 확인할 수
           있습니다. 가이드는 따로 모아두어, 원할 때만 천천히 둘러볼 수 있게 했습니다.

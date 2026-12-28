@@ -530,3 +530,45 @@ p {
 :root[data-theme="light"] .spark-pill {
   background: rgba(255, 255, 255, 0.84);
 }
+
+/* Preserve Korean word boundaries on informational and policy pages; allow
+   long unbroken strings (e.g. external URLs) to wrap within the page. */
+.info-reading:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+/* Responsive content and keyboard/motion accessibility. */
+:focus-visible {
+  outline: 3px solid #41c9c0;
+  outline-offset: 3px;
+}
+
+@media (max-width: 639px) {
+  .panel { padding: 1rem; }
+  .soft-card { padding: 1rem; }
+  .kpi-cell { min-width: 0; }
+  .info-reading p:not(.eyebrow),
+  .info-reading li {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    text-wrap: wrap;
+  }
+  .info-reading h1,
+  .info-reading h2 {
+    line-height: 1.35;
+  }
+  .info-reading .panel .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

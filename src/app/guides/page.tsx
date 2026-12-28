@@ -8,23 +8,23 @@ const guideEntries = {
   ko: [
     {
       href: "/guides/lotto-number-generator-vs-random",
-      title: "생성기 vs 랜덤 추천",
-      description: "로또 번호 생성기를 사용해야 하는 이유를 독립 확률과 겹침 회피 전략 등 수학적 관점에서 분석합니다."
+      title: "번호 생성 방식과 확률",
+      description: "번호 생성 방식과 독립 확률의 차이를 설명합니다."
     },
     {
       href: "/guides/lotto-probability-truth",
       title: "1등 확률과 기댓값의 진실",
-      description: "814만 분의 1 확률의 의미와, 수학적 기댓값을 통해 왜 1,2,3,4,5,6을 찍으면 안 되는지 증명합니다."
+      description: "814만 분의 1 확률의 의미와 당첨 확률·당첨금이 다른 개념임을 설명합니다."
     },
     {
       href: "/guides/odd-even-pattern-guide",
-      title: "홀짝 패턴 완벽 분석",
+      title: "홀짝 패턴과 조합 확률",
       description: "홀짝 3:3이나 4:2가 가장 많이 나오는 이유를 대수의 법칙과 조합론을 통해 설명합니다."
     },
     {
       href: "/guides/lotto-sum-pattern-analysis",
       title: "당첨 번호 합계 통계의 비밀",
-      description: "6개 번호의 합계가 정규 분포 곡선에 따라 120~160 사이에 집중되는 현상을 수학적으로 파헤칩니다."
+      description: "6개 번호의 가능한 합계와 이론 평균 138을 설명합니다."
     },
     {
       href: "/guides/recent-hot-and-cold-numbers",
@@ -63,8 +63,8 @@ const guideEntries = {
     },
     {
       href: "/guides/unusual-winning-patterns",
-      title: "역대 가장 기괴했던 패턴 Top 3",
-      description: "연속 번호 4개, 9의 배수 등 실제 당첨되었던 특이한 조합들을 통해 무작위와 기댓값의 진실을 배웁니다."
+      title: "드문 패턴과 조합 확률",
+      description: "연속 번호와 번호대 집중이 무작위 추첨에서 나타날 수 있는 이유를 설명합니다."
     },
     {
       href: "/guides/lotto-asset-management",
@@ -107,7 +107,7 @@ export default async function GuidesHubPage() {
     eyebrow: "가이드",
     title: "번호 생성기와 통계를 이해하는 로또 가이드",
     intro:
-      "이 가이드 허브는 한국어 검색 유입에 맞춰 로또 번호 생성기, 자주 나온 번호, 패턴 읽는 법을 설명하는 글을 모아둔 공간입니다. 각 글은 하나의 질문에 답한 뒤 추천기, 회차 조회, 통계 흐름으로 자연스럽게 이어지도록 구성했습니다.",
+      "역대 추첨 기록과 로또 확률을 이해하기 위한 글입니다. 과거 통계는 다음 추첨의 결과를 예측하지 못합니다.",
     next: "다음 단계",
     generator: "번호 생성기 열기",
     stats: "통계 허브 열기"

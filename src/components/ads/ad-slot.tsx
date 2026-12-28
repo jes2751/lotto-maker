@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { AD_REVIEW_HOLD } from "./review-hold";
 
 declare global {
   interface Window {
@@ -26,7 +27,7 @@ export function AdSlot({
   const adSlot = slot ?? process.env.NEXT_PUBLIC_ADSENSE_SLOT_INLINE;
 
   useEffect(() => {
-    if (!clientId || !adSlot) {
+    if (AD_REVIEW_HOLD || !clientId || !adSlot) {
       return;
     }
 
@@ -38,7 +39,7 @@ export function AdSlot({
     }
   }, [adSlot]);
 
-  if (!clientId || !adSlot) {
+  if (AD_REVIEW_HOLD || !clientId || !adSlot) {
     return null;
   }
 
