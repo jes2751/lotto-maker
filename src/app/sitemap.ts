@@ -15,6 +15,7 @@ const staticRoutes: StaticRoute[] = [
   { path: "/check", changeFrequency: "daily", priority: 0.9 },
   { path: "/draws", changeFrequency: "daily", priority: 0.85 },
   { path: "/stats", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/research", changeFrequency: "weekly", priority: 0.8 },
   { path: "/generated-stats", changeFrequency: "daily", priority: 0.75 },
   { path: "/about", changeFrequency: "monthly", priority: 0.45 },
   { path: "/guides", changeFrequency: "monthly", priority: 0.5 },
