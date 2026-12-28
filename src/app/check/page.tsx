@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { LocalQrPanel } from "@/components/lotto/local-qr-panel";
 import { CheckerPanel } from "@/components/lotto/checker-panel";
 import { JsonLd } from "@/components/seo/json-ld";
 import { drawRepository } from "@/lib/lotto";
@@ -71,6 +72,7 @@ export default async function CheckPage() {
         </p>
       </div>
 
+      <LocalQrPanel />
       <CheckerPanel latestDraw={latestDraw} />
     </div>
   );
