@@ -1,5 +1,6 @@
 import {
   buildGeneratedStatsViewModel,
+  toPublicGeneratedStatsSnapshot,
   type GeneratedStatsSnapshot,
   type GeneratedStatsViewModel,
   type StoredGeneratedRecord
@@ -436,42 +437,6 @@ function toStringValue(value: FirestorePrimitive | undefined, fallback = "") {
   return typeof value === "string" ? value : fallback;
 }
 
-function toBooleanValue(value: FirestorePrimitive | undefined, fallback = false) {
-  return typeof value === "boolean" ? value : fallback;
-}
-
-function toStoredGeneratedRecordList(value: FirestorePrimitive | undefined): StoredGeneratedRecord[] {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  return value
-    .map<StoredGeneratedRecord | null>((entry) => {
-      const record = toObjectMap(entry);
-
-      if (!record.anonymousId || !record.strategy || !record.generatedAt) {
-        return null;
-      }
-
-      return {
-        id: toStringValue(record.id),
-        anonymousId: toStringValue(record.anonymousId),
-        strategy: toStringValue(record.strategy, "mixed") as GenerationStrategy,
-        numbers: toNumberList(record.numbers),
-        bonus: toNumberOrNull(record.bonus),
-        reason: toStringValue(record.reason),
-        generatedAt: toStringValue(record.generatedAt),
-        targetRound: toNumberOrNull(record.targetRound),
-        matchedRound: toNumberOrNull(record.matchedRound),
-        matchCount: toNumberOrNull(record.matchCount),
-        bonusMatched: toBooleanValue(record.bonusMatched),
-        settledAt: typeof record.settledAt === "string" ? record.settledAt : null,
-        filters: toFiltersMap(record.filters)
-      } satisfies StoredGeneratedRecord;
-    })
-    .filter((entry): entry is StoredGeneratedRecord => entry !== null);
-}
-
 function toCurrentStrategyTotals(value: FirestorePrimitive | undefined): GeneratedStatsViewModel["currentStrategyTotals"] {
   if (!Array.isArray(value)) {
     return [];
@@ -577,8 +542,7 @@ function parseGeneratedRoundStatsDocument(document: FirestoreDocument): Generate
       currentTopNumbers: toNumberUsageSummaryList(view.currentTopNumbers),
       currentBottomNumbers: toNumberUsageSummaryList(view.currentBottomNumbers),
       matchDistribution: toMatchDistributionList(view.matchDistribution),
-      overlapDistribution: toOverlapDistribution(view.overlapDistribution),
-      recentRecords: toStoredGeneratedRecordList(view.recentRecords)
+      overlapDistribution: toOverlapDistribution(view.overlapDistribution)
     }
   };
 }
@@ -985,7 +949,7 @@ export async function saveGeneratedRoundStatsSnapshot(targetRound: number, snaps
                 source: "aggregate",
                 computedAt: snapshot.computedAt ?? new Date().toISOString(),
                 sourceRecordCount: snapshot.sourceRecordCount,
-                view: snapshot.view
+                view: toPublicGeneratedStatsSnapshot(snapshot).view
               })
                 .filter(([_, value]) => value !== undefined)
                 .map(([key, value]) => [key, toFirestoreValue(value as FirestorePrimitive)])
@@ -1090,7 +1054,7 @@ async function refreshGeneratedRoundStatsWithAdmin(
     source: "aggregate" as const,
     computedAt,
     sourceRecordCount: allRecords.length,
-    view: buildGeneratedStatsViewModel(allRecords, latestDraw, currentRecords.slice(0, 4))
+    view: buildGeneratedStatsViewModel(allRecords, latestDraw)
   };
 
   await saveGeneratedRoundStatsSnapshot(targetRound, snapshot);

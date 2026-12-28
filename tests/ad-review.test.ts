@@ -33,7 +33,7 @@ test("privacy policy distinguishes processing scope, local and server data, and 
   assert.match(html, /개인정보 처리의 목적 및 범위/);
   assert.match(html, /처리 항목 및 수집 방법/);
   assert.match(html, /서버에 보관된 기록까지 함께 삭제되는 것은 아닙니다/);
-  assert.match(html, /실제 활성화 여부는 운영 환경에 따라 확인이 필요합니다/);
+  assert.match(html, /Google Analytics 추적 스크립트를 실행하는 코드가 없습니다/);
   assert.match(html, /광고 스크립트 실행은 광고 운영 검토가 끝날 때까지 비활성화/);
   assert.match(html, /구체적인 보유기간, 파기 기준, 백업 및 제3자 제공 범위는 운영 환경을 확인한 후 명시/);
   assert.match(html, /https:\/\/policies.google.com\/technologies\/partner-sites/);

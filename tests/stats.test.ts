@@ -28,9 +28,9 @@ test("public display projection retains aggregate scope but omits individual row
     generatedAt: "2030-01-23T01:23:45Z", targetRound: 2,
     filters: { fixedNumbers: [], excludedNumbers: [], oddEven: "any", sumMin: null, sumMax: null, allowConsecutive: true }
   };
-  const view = buildGeneratedStatsViewModel([row], null, [row]);
+  const view = buildGeneratedStatsViewModel([row], null);
   view.currentTotalGenerated = 1;
-  Object.assign(view, { unexpectedField: "synthetic-extra" });
+  Object.assign(view, { unexpectedField: "synthetic-extra", recentRecords: [row] });
   view.currentTopNumbers = [Object.assign({ number: 1, count: 1, percentage: 100 }, { extra: "synthetic-extra" })];
   const source: GeneratedStatsSnapshot = { source: "aggregate", computedAt: "2030-01-24T00:00:00Z", sourceRecordCount: 1, view };
   const projected = toPublicGeneratedStatsSnapshot(source);
@@ -40,7 +40,7 @@ test("public display projection retains aggregate scope but omits individual row
   assert.equal(projected.view.currentTotalGenerated, 1);
   assert.deepEqual(projected.view.currentTopNumbers, [{ number: 1, count: 1, percentage: 100 }]);
   assert.doesNotMatch(JSON.stringify(projected), /synthetic-record|synthetic-session|synthetic-note|synthetic-extra|2030-01-23|recentRecords|filters/);
-  assert.equal(source.view.recentRecords.length, 1);
+  assert.equal("recentRecords" in source.view, true);
 });
 
 test("public display projection retains empty-source status", () => {
@@ -50,4 +50,20 @@ test("public display projection retains empty-source status", () => {
   assert.equal(projected.computedAt, null);
   assert.equal(projected.sourceRecordCount, 0);
   assert.equal("recentRecords" in projected.view, false);
+});
+
+test("aggregate builder does not retain source rows while preserving counts", () => {
+  const draw = seedDraws[0];
+  const record: StoredGeneratedRecord = {
+    id: "fixture-record", anonymousId: "fixture-id", strategy: "random",
+    numbers: [1, 2, 3, 4, 5, 6], bonus: null, reason: "fixture-private",
+    generatedAt: "2030-01-23T01:23:45Z", targetRound: draw.round + 1,
+    filters: { fixedNumbers: [], excludedNumbers: [], oddEven: "any", sumMin: null, sumMax: null, allowConsecutive: true }
+  };
+  const view = buildGeneratedStatsViewModel([record], draw);
+  assert.equal(view.currentTotalGenerated, 1);
+  assert.equal(view.currentTargetRound, draw.round + 1);
+  assert.equal(view.currentStrategyTotals.find(i => i.strategy === "random")?.totalGenerated, 1);
+  assert.equal(view.currentTopNumbers.find(i => i.number === 1)?.count, 1);
+  assert.doesNotMatch(JSON.stringify(view), /fixture-|2030-01-23|recentRecords|anonymousId|filters/);
 });
