@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { HomeDataSources, HomeGuidesAndServices, HomeOfficialHistory } from "@/components/home/information-sections";
+import { HomeDataSources, HomeGuidesAndServices } from "@/components/home/information-sections";
+import { ResearchCharts } from "@/components/home/research-charts";
+import { computeResearchDistributions } from "@/lib/lotto/research-distributions";
 import { NumberBall } from "@/components/lotto/number-ball";
-import { computeDashboardSummary, computeFrequencyStats, drawRepository } from "@/lib/lotto";
+import { drawRepository } from "@/lib/lotto";
 import { getGeneratedRoundStats } from "@/lib/firebase/admin";
 import { createPageMetadata } from "@/lib/site";
 
@@ -20,11 +22,8 @@ export default async function HomePage() {
   const draws = await drawRepository.getAll();
   const latestDraw = draws[0] ?? null;
   const nextRound = latestDraw ? latestDraw.round + 1 : null;
-  const summary = computeDashboardSummary(draws, "all");
   const latestOddCount = latestDraw?.numbers.filter((number) => number % 2 !== 0).length ?? 0;
-  const allHotNumbers = computeFrequencyStats(draws, "all").slice(0, 5);
-  const recentHotNumbers = computeFrequencyStats(draws, "recent_10").slice(0, 5);
-  const oddEvenLeader = summary.oddEvenBreakdown[0]?.label ?? "-";
+  const distributions = computeResearchDistributions(draws);
 
   const generatedStats = nextRound ? await getGeneratedRoundStats(nextRound).catch(() => null) : null;
 
@@ -85,12 +84,7 @@ export default async function HomePage() {
         )}
       </section>
 
-      <HomeOfficialHistory
-        summary={summary}
-        oddEvenLeader={oddEvenLeader}
-        allHotNumbers={allHotNumbers}
-        recentHotNumbers={recentHotNumbers}
-      />
+      <ResearchCharts data={distributions} />
       <HomeDataSources
         nextRound={nextRound}
         totalGenerated={generatedStats?.view.currentTotalGenerated ?? null}

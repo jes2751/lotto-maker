@@ -15,3 +15,4 @@ import "./firestore-codec.test";
 import "./ad-review.test";
 
 import "./contact-support.test";
+import "./research-distributions.test";

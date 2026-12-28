@@ -199,11 +199,13 @@ test("research overview has aligned metrics, separated draw numbers and descript
   assert.match(html, /집계 기준: 전체/);
   assert.equal((html.match(/role="listitem"/g) ?? []).length, 6);
   assert.match(html, /class="research-bonus"/);
-  assert.equal((html.match(/class="research-metric"/g) ?? []).length, 3);
-  assert.match(html, /<th scope="col">출현 횟수<\/th>/);
+  assert.equal((html.match(/class="research-chart-card/g) ?? []).length, 3);
+  assert.match(html, /관측 비율/);
+  assert.match(html, /이론 비율/);
+  assert.match(html, /수치 표/);
   assert.doesNotMatch(html, /가장 많이 포함된 번호/);
   const css = readFileSync("src/app/globals.css", "utf8");
   assert.match(css, /\.research-ball-grid\s*\{[\s\S]*?repeat\(6, minmax\(0, 1fr\)\)/);
-  assert.match(css, /\.research-metrics\s*\{[\s\S]*?repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.research-donut-pair\s*\{[\s\S]*?repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(css, /\.research-footer:lang\(ko\)\s*\{\s*text-align: start;\s*word-break: keep-all;\s*overflow-wrap: anywhere;/);
 });
