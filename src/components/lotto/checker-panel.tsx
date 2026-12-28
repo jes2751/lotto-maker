@@ -64,6 +64,7 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
     });
     setResult(null);
     setHistoryResult(null);
+    setError(null);
   }, []);
 
   const handleKeyUp = useCallback((index: number, value: string) => {
@@ -96,6 +97,8 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
   function handleCheck() {
     setLoading(true);
     setError(null);
+    setResult(null);
+    setHistoryResult(null);
 
     const parsed = numberInputs.map((v) => Number.parseInt(v, 10));
 
@@ -163,6 +166,7 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
         <div className="mt-4 flex flex-wrap gap-3">
           <button
             type="button"
+            aria-pressed={checkMode === "single"}
             onClick={() => { setCheckMode("single"); setResult(null); setHistoryResult(null); setError(null); }}
             className={`rounded-full border px-5 py-3 text-sm font-medium transition ${
               checkMode === "single" ? "border-accent bg-accent/10 text-white" : "border-white/10 text-slate-300 hover:border-white/30"
@@ -172,6 +176,7 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
           </button>
           <button
             type="button"
+            aria-pressed={checkMode === "history"}
             onClick={() => { setCheckMode("history"); setResult(null); setHistoryResult(null); setError(null); }}
             className={`rounded-full border px-5 py-3 text-sm font-medium transition ${
               checkMode === "history" ? "border-accent bg-accent/10 text-white flex items-center gap-2" : "border-white/10 text-slate-300 hover:border-white/30"
@@ -193,7 +198,12 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
                 <span>회차 번호</span>
                 <input
                   value={roundInput}
-                  onChange={(e) => setRoundInput(e.target.value)}
+                  onChange={(e) => {
+                    setRoundInput(e.target.value);
+                    setResult(null);
+                    setHistoryResult(null);
+                    setError(null);
+                  }}
                   onKeyDown={(e) => { if (e.key === "Enter") handleRoundChange(); }}
                   inputMode="numeric"
                   placeholder="예: 1217"
@@ -211,6 +221,7 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
             </div>
 
             <div className="mt-6 rounded-2xl border border-white/10 bg-slate-950/40 p-5">
+              {Number(roundInput) !== draw.round && <p className="mb-3 text-sm text-slate-300" role="status">입력한 회차를 불러오기 전이며, 아래는 이전에 선택한 비교 대상입니다.</p>}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="text-xs uppercase tracking-[0.22em] text-slate-500">비교 대상</span>
@@ -237,11 +248,11 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
         ) : (
           <div className="mt-8 border-t border-white/10 pt-8">
             <h2 className="text-2xl font-semibold text-white">
-              내 번호가 역대 로또에서 당첨된 적이 있을까요?
+              입력 번호가 보관된 당첨 자료와 얼마나 일치할까요?
             </h2>
             <p className="mt-2 text-sm leading-7 text-slate-400">
-              1회차부터 {latestDraw.round}회차까지 <strong>전체 발매 기록</strong>을 대상으로 당첨 이력을 분석합니다.<br/>
-              서버 메모리 캐시를 활용하므로 DB 요청 없이 0.01초 안에 1등~5등 이력을 찾아냅니다.
+              이 페이지에 제공된 공식 회차 자료 {draws.length}건(최신 제공 회차 {latestDraw.round}회)을 대상으로 비교합니다.<br/>
+              입력한 번호는 서버로 전송하지 않고 기기 안에서 계산합니다. 제공 자료의 범위를 벗어난 회차는 포함되지 않습니다.
             </p>
           </div>
         )}
@@ -262,6 +273,7 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
             <input
               key={index}
               id={`check-num-${index}`}
+              aria-label={`내 번호 ${index + 1}`}
               value={value}
               onChange={(e) => updateNumber(index, e.target.value)}
               onKeyUp={(e) => handleKeyUp(index, (e.target as HTMLInputElement).value)}
@@ -329,7 +341,7 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
             <p className="mt-4 text-base leading-relaxed text-slate-300">
               {result.rank
                 ? rankDescriptions[result.rank]
-                : `${result.matchedNumbers.length}개 번호가 일치합니다. 다음 기회에 도전해보세요!`}
+                : `${result.matchedNumbers.length}개 번호가 일치합니다. 당첨 기준에는 해당하지 않습니다.`}
             </p>
 
             <div className="mt-8 grid gap-4 md:grid-cols-2">
@@ -423,7 +435,7 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
         <section className="panel">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="eyebrow">전체 회차 이력</p>
+              <p className="eyebrow">보관 자료 대조 결과</p>
               <h2 className="mt-3 text-2xl font-semibold text-white">
                 보관된 공식 자료와 일치하는 결과 {historyResult.length}건
               </h2>
@@ -477,8 +489,7 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
               ))
             ) : (
               <div className="rounded-3xl border border-dashed border-white/15 bg-slate-950/40 p-6 text-center text-sm text-slate-400">
-                입력하신 번호는 역대 전체 회차에서 당첨된 기록이 없습니다.<br/>
-                새로운 당첨 번호일지도 모릅니다.
+                제공된 공식 회차 자료에서 입력 번호와 일치하는 1~5등 기준을 찾지 못했습니다.
               </div>
             )}
           </div>

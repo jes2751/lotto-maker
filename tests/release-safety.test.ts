@@ -34,3 +34,30 @@ test("local-only comparison and generation do not send user fields or write reco
   assert.doesNotMatch(aggregate,/listGeneratedRecords|saveGeneratedRoundStatsSnapshot/);
   assert.doesNotMatch(readFileSync("src/lib/data/firestore-draw-sync.ts","utf8"),/settleGeneratedRecordsForDraw/);
 });
+
+test("manual checker exposes accessible controls and bounded local comparison language", async () => {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { CheckerPanel } = await import("../src/components/lotto/checker-panel");
+  const draw = { round: 1, drawDate: "2026-01-01", numbers: [1, 2, 3, 4, 5, 6], bonus: 7 };
+  const html = renderToStaticMarkup(createElement(CheckerPanel, { latestDraw: draw, draws: [draw] }));
+  for (let index = 1; index <= 6; index++) assert.match(html, new RegExp(`aria-label="내 번호 ${index}"`));
+  assert.match(html, /aria-pressed="true"/);
+  assert.match(html, /aria-pressed="false"/);
+  const source = readFileSync("src/components/lotto/checker-panel.tsx", "utf8");
+  assert.doesNotMatch(source, /0\.01초|서버 메모리 캐시|전체 발매 기록|새로운 당첨 번호일지도/);
+  assert.match(source, /setRoundInput\(e\.target\.value\);\s*setResult\(null\);\s*setHistoryResult\(null\);/);
+});
+
+test("unverified historical weighting is unavailable in the local generator", async () => {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { GeneratorPanel } = await import("../src/components/lotto/generator-panel");
+  const html = renderToStaticMarkup(createElement(GeneratorPanel, {}));
+  assert.match(html, /검토 중/);
+  assert.match(html, /기초 자료 검증이 완료될 때까지 이 방식은 제공하지 않습니다/);
+  const source = readFileSync("src/components/lotto/generator-panel.tsx", "utf8");
+  assert.doesNotMatch(source, /seedDraws|전체·최근 기록 참고|과거 당첨 데이터에서 자주 나온 번호 흐름/);
+  assert.match(source, /new StaticGenerationService\(\[\]\)/);
+  assert.match(source, /strategy !== "random" && strategy !== "filter"/);
+});

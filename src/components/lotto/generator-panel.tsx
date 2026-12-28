@@ -7,7 +7,6 @@ import { ShareCard } from "@/components/lotto/share-card";
 
 import { NumberSet } from "@/components/lotto/number-set";
 import { StaticGenerationService } from "@/lib/lotto/generation";
-import { seedDraws } from "@/lib/data/seed-draws";
 import type {
   GeneratedSet,
   GenerationFilters,
@@ -33,23 +32,23 @@ const strategies: Array<{
     label: "혼합 방식",
     tone: "빠른 기본값",
     flavor: "START",
-    cue: "전체·최근 기록 참고",
-    description: "전체 빈도와 최근 흐름을 함께 참고해 균형 있게 번호를 만듭니다."
+    cue: "공식 자료 확인 필요",
+    description: "기초 자료 검증이 완료될 때까지 이 방식은 제공하지 않습니다."
 ,
     accent: "border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.06)_0%,rgba(15,23,42,0.92)_100%)]",
     selectedAccent: "border-accent bg-[linear-gradient(180deg,rgba(255,143,0,0.22)_0%,rgba(255,143,0,0.06)_100%)] shadow-[0_18px_38px_rgba(255,143,0,0.12)]",
-    signal: ["바로 시작", "균형형", "혼합"]
+    signal: ["검토 중"]
   },
   {
     value: "frequency",
     label: "빈도 방식",
     tone: "통계 몰입형",
     flavor: "DATA",
-    cue: "과거 출현 빈도 참고",
-    description: "과거 당첨 데이터에서 자주 나온 번호 흐름을 더 강하게 반영합니다.",
+    cue: "공식 자료 확인 필요",
+    description: "기초 자료 검증이 완료될 때까지 이 방식은 제공하지 않습니다.",
     accent: "border-teal/20 bg-[linear-gradient(180deg,rgba(45,212,191,0.10)_0%,rgba(15,23,42,0.92)_100%)]",
     selectedAccent: "border-teal bg-[linear-gradient(180deg,rgba(45,212,191,0.22)_0%,rgba(45,212,191,0.05)_100%)] shadow-[0_18px_38px_rgba(45,212,191,0.12)]",
-    signal: ["공식 기준", "자주 나온 번호", "통계 우선"]
+    signal: ["검토 중"]
   },
   {
     value: "random",
@@ -82,7 +81,7 @@ const oddEvenOptions: Array<{ value: OddEvenFilter; label: string }> = [
   { value: "even-heavy", label: "짝수 비중 높게" }
 ];
 
-const localGenerationService = new StaticGenerationService(seedDraws);
+const localGenerationService = new StaticGenerationService([]);
 
 interface GeneratorPanelProps {
   targetRound?: number | null;
@@ -130,7 +129,7 @@ function persistSavedSets(nextSavedSets: GeneratedSet[]) {
 }
 
 export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
-  const [strategy, setStrategy] = useState<GenerationStrategy>("mixed");
+  const [strategy, setStrategy] = useState<GenerationStrategy>("random");
   const [count, setCount] = useState(5);
   const [fixedNumbersInput, setFixedNumbersInput] = useState("");
   const [excludedNumbersInput, setExcludedNumbersInput] = useState("");
@@ -196,10 +195,13 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
     setLoading(true);
     setError(null);
     try {
+      if (strategy !== "random" && strategy !== "filter") throw new Error("이 방식은 현재 제공하지 않습니다.");
       if (!Number.isInteger(count) || count < 1 || count > 5) throw new Error("세트 수는 1~5개입니다.");
       if (fixedNumbers.length > 5 || excludedNumbers.length > 35 || fixedNumbers.some(n => excludedNumbers.includes(n))) throw new Error("고정수와 제외수 조건을 확인해 주세요.");
       if (filters.sumMin !== null && filters.sumMax !== null && Number(filters.sumMin) > Number(filters.sumMax)) throw new Error("합계 조건을 확인해 주세요.");
-      const nextSets = await localGenerationService.generate({ strategy, count, filters });
+      const nextSets = (await localGenerationService.generate({ strategy, count, filters })).map(set =>
+        strategy === "filter" ? { ...set, reason: "입력한 필터 조건으로 만든 참고용 조합입니다. 과거 기록은 사용하지 않습니다." } : set
+      );
       setSets(nextSets);
       setCopiedId(null);
       setSavedId(null);
@@ -261,6 +263,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
             <button
               key={item.value}
               type="button"
+              disabled={item.value === "mixed" || item.value === "frequency"}
               onClick={() => setStrategy(item.value)}
               aria-pressed={strategy === item.value}
               className={[
@@ -288,7 +291,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
                       : "border border-white/10 bg-white/5 text-slate-400 group-hover:bg-white/10 group-hover:text-white"
                   ].join(" ")}
                 >
-                  {strategy === item.value ? "선택됨" : "선택하기"}
+                  {item.value === "mixed" || item.value === "frequency" ? "검토 중" : strategy === item.value ? "선택됨" : "선택하기"}
                 </span>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
