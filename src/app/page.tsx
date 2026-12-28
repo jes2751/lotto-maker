@@ -85,6 +85,12 @@ export default async function HomePage() {
       </section>
 
       <ResearchCharts data={distributions} />
+      <section className="research-panel">
+        <p className="research-kicker">확률 교육 실험</p>
+        <h2 className="text-xl font-semibold text-white">표본 비교 연구</h2>
+        <p className="research-caption mt-2">공식 기록과 합성 표본을 구분해 살펴보고 독립 가상 추첨과의 교집합 분포를 비교합니다. 실제 이용자 표본 수집은 미운영입니다.</p>
+        <Link href="/research" className="research-text-link mt-2">연구 자료 보기 →</Link>
+      </section>
       <HomeDataSources
         nextRound={nextRound}
         totalGenerated={generatedStats?.view.currentTotalGenerated ?? null}
