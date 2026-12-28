@@ -5,13 +5,13 @@ export type SiteLocale = "ko" | "en";
 export const siteConfig = {
   name: "Lotto Maker Lab",
   logoName: "Lotto Maker Lab",
-  seoNameKo: "로또 메이커 랩",
+  seoNameKo: "로또 데이터 연구소",
   domain: "lotto-maker.cloud",
   defaultUrl: "https://lotto-maker.cloud",
   descriptionKo:
-    "로또 번호 생성기, 로또 당첨번호 조회, 로또 통계, 사람들 선택 비교를 제공하는 한국어 중심 로또 서비스입니다.",
+    "공식 로또 추첨 기록, 역대 당첨번호 통계, 이론 확률과 합성 표본을 비교하는 교육용 연구소입니다. 번호 생성 및 대조는 이용자 기기에서 처리합니다.",
   descriptionEn:
-    "Lotto draw lookup, historical statistics, and site-generated record summaries.",
+    "Educational lottery research using official historical draw records, theoretical probability, and synthetic samples. Number generation and comparison run locally on the device.",
   keywordsKo: [
     "로또",
     "로또 번호",
@@ -20,7 +20,8 @@ export const siteConfig = {
     "로또 통계",
     "로또 당첨번호",
     "로또 회차",
-    "사람들 선택",
+    "로또 데이터 연구소",
+    "로또 확률",
     "한국 로또",
     "당첨번호 조회"
   ],
@@ -29,7 +30,8 @@ export const siteConfig = {
     "Lotto number generator",
     "draw lookup",
     "lotto statistics",
-    "crowd board",
+    "lottery probability",
+    "synthetic samples",
     "historical draw records"
   ]
 };

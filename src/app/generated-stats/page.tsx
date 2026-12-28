@@ -73,9 +73,9 @@ export async function generateMetadata(): Promise<Metadata> {
     titleKo: "사이트 생성 통계",
     titleEn: "Generated records - Generated Stats",
     descriptionKo:
-      "사이트에서 생성된 세트의 번호별 포함 횟수, 생성 방식 분포와 집계 기준을 확인합니다.",
+      "이전에 저장된 생성 세트의 집계와 집계 기준을 확인합니다. 신규 수집과 갱신은 중단되었습니다.",
     descriptionEn:
-      "View observed inclusion frequencies, generation methods, and aggregation scope for sets recorded on this site."
+      "View aggregate statistics for previously recorded sets. Collection and updates have stopped."
   });
 }
 
