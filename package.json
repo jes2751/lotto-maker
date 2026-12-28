@@ -20,11 +20,10 @@
     "sync:manual": "tsx scripts/sync-manual.ts"
   },
   "dependencies": {
-    "@opennextjs/cloudflare": "^1.18.0",
+    "@opennextjs/cloudflare": "1.21.2",
     "chart.js": "^4.0.0",
-    "firebase": "^12.12.0",
     "html-to-image": "^1.11.13",
-    "next": "^16.2.3",
+    "next": "16.5.3",
     "react": "^18.0.0",
     "react-chartjs-2": "^5.0.0",
     "react-dom": "^18.0.0",
@@ -36,11 +35,11 @@
     "@types/react-dom": "^18.0.0",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.0.0",
-    "eslint-config-next": "^16.2.3",
+    "eslint-config-next": "16.5.3",
     "postcss": "^8.4.49",
     "prettier": "^3.0.0",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0",
-    "wrangler": "^4.38.0"
+    "wrangler": "4.177.0"
   }
 }

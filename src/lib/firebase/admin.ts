@@ -1,10 +1,15 @@
 import {
   buildGeneratedStatsViewModel,
+  toPublicGeneratedStatsSnapshot,
   type GeneratedStatsSnapshot,
   type GeneratedStatsViewModel,
   type StoredGeneratedRecord
 } from "@/lib/generated-stats/shared";
 import type { Draw, GeneratedSet, GenerationStrategy } from "@/types/lotto";
+import { fromFirestoreValue, toFirestoreValue, type FirestoreDocument, type FirestorePrimitive } from "./firestore-codec";
+import { getLottoDrawDocumentId, parseDrawDocument, recordToFirestoreFields, toLottoDrawRecord, type LottoDrawRecord } from "./draw-record-codec";
+
+export { getLottoDrawDocumentId, toLottoDrawRecord, type LottoDrawRecord } from "./draw-record-codec";
 
 const GOOGLE_OAUTH_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const FIRESTORE_SCOPE = "https://www.googleapis.com/auth/datastore";
@@ -14,39 +19,13 @@ const GENERATED_RECORDS_COLLECTION = "generated_records";
 const GENERATED_REQUESTS_COLLECTION = "generated_requests";
 const GENERATED_ROUND_STATS_COLLECTION = "generated_round_stats";
 
-type FirestorePrimitive =
-  | string
-  | number
-  | boolean
-  | null
-  | FirestorePrimitive[]
-  | { [key: string]: FirestorePrimitive };
 
 interface GoogleAccessTokenCache {
   accessToken: string;
   expiresAt: number;
 }
 
-interface FirestoreDocument {
-  name: string;
-  fields?: Record<string, FirestoreValue>;
-}
 
-interface FirestoreValue {
-  stringValue?: string;
-  integerValue?: string;
-  doubleValue?: number;
-  booleanValue?: boolean;
-  timestampValue?: string;
-  nullValue?: null;
-  arrayValue?: { values?: FirestoreValue[] };
-  mapValue?: { fields?: Record<string, FirestoreValue> };
-}
-
-export interface LottoDrawRecord extends Draw {
-  source: "official-sync";
-  syncedAt: string;
-}
 
 export interface GeneratedRecordSettlement {
   id: string;
@@ -227,87 +206,6 @@ export async function getFirestoreAdminAccessToken() {
   return payload.access_token;
 }
 
-function toFirestoreValue(value: FirestorePrimitive | undefined): FirestoreValue {
-  if (value === null || value === undefined) {
-    return { nullValue: null };
-  }
-
-  if (typeof value === "string") {
-    return { stringValue: value };
-  }
-
-  if (typeof value === "boolean") {
-    return { booleanValue: value };
-  }
-
-  if (typeof value === "number") {
-    if (Number.isInteger(value)) {
-      return { integerValue: String(value) };
-    }
-
-    return { doubleValue: value };
-  }
-
-  if (Array.isArray(value)) {
-    return {
-      arrayValue: {
-        values: value.map((item) => toFirestoreValue(item))
-      }
-    };
-  }
-
-  return {
-    mapValue: {
-      fields: Object.fromEntries(
-        Object.entries(value)
-          .filter(([_, entryValue]) => entryValue !== undefined)
-          .map(([key, entryValue]) => [key, toFirestoreValue(entryValue)])
-      )
-    }
-  };
-}
-
-function fromFirestoreValue(value?: FirestoreValue): FirestorePrimitive {
-  if (!value) {
-    return null;
-  }
-
-  if ("stringValue" in value && value.stringValue !== undefined) {
-    return value.stringValue;
-  }
-
-  if ("integerValue" in value && value.integerValue !== undefined) {
-    return Number(value.integerValue);
-  }
-
-  if ("doubleValue" in value && value.doubleValue !== undefined) {
-    return value.doubleValue;
-  }
-
-  if ("booleanValue" in value && value.booleanValue !== undefined) {
-    return value.booleanValue;
-  }
-
-  if ("timestampValue" in value && value.timestampValue !== undefined) {
-    return value.timestampValue;
-  }
-
-  if ("nullValue" in value) {
-    return null;
-  }
-
-  if ("arrayValue" in value) {
-    return (value.arrayValue?.values ?? []).map((entry) => fromFirestoreValue(entry));
-  }
-
-  if ("mapValue" in value) {
-    return Object.fromEntries(
-      Object.entries(value.mapValue?.fields ?? {}).map(([key, entry]) => [key, fromFirestoreValue(entry)])
-    );
-  }
-
-  return null;
-}
 
 async function firestoreAdminFetch(path: string, init: RequestInit = {}) {
   const { projectId } = getFirestoreAdminConfig();
@@ -332,44 +230,6 @@ async function firestoreAdminRequest(path: string, init: RequestInit = {}) {
   return response;
 }
 
-export function toLottoDrawRecord(draw: Draw, syncedAt = new Date().toISOString()): LottoDrawRecord {
-  return {
-    ...draw,
-    source: "official-sync",
-    syncedAt
-  };
-}
-
-export function getLottoDrawDocumentId(round: number) {
-  return String(round);
-}
-
-function recordToFirestoreFields(record: LottoDrawRecord) {
-  return Object.fromEntries(
-    Object.entries(record)
-      .filter(([_, value]) => value !== undefined)
-      .map(([key, value]) => [key, toFirestoreValue(value as FirestorePrimitive)])
-  );
-}
-
-function parseDrawDocument(document: FirestoreDocument): LottoDrawRecord {
-  const fields = Object.fromEntries(
-    Object.entries(document.fields ?? {}).map(([key, value]) => [key, fromFirestoreValue(value)])
-  ) as unknown as LottoDrawRecord;
-
-  return {
-    id: Number(fields.id),
-    round: Number(fields.round),
-    drawDate: String(fields.drawDate),
-    numbers: (fields.numbers as number[]).map(Number),
-    bonus: Number(fields.bonus),
-    totalPrize: fields.totalPrize == null ? null : Number(fields.totalPrize),
-    firstPrize: fields.firstPrize == null ? null : Number(fields.firstPrize),
-    winnerCount: fields.winnerCount == null ? null : Number(fields.winnerCount),
-    source: "official-sync",
-    syncedAt: String(fields.syncedAt)
-  };
-}
 
 async function firestorePublicFetch(path: string, init: RequestInit = {}) {
   const projectId = getConfiguredFirestoreProjectId() || getEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID");
@@ -577,42 +437,6 @@ function toStringValue(value: FirestorePrimitive | undefined, fallback = "") {
   return typeof value === "string" ? value : fallback;
 }
 
-function toBooleanValue(value: FirestorePrimitive | undefined, fallback = false) {
-  return typeof value === "boolean" ? value : fallback;
-}
-
-function toStoredGeneratedRecordList(value: FirestorePrimitive | undefined): StoredGeneratedRecord[] {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  return value
-    .map<StoredGeneratedRecord | null>((entry) => {
-      const record = toObjectMap(entry);
-
-      if (!record.anonymousId || !record.strategy || !record.generatedAt) {
-        return null;
-      }
-
-      return {
-        id: toStringValue(record.id),
-        anonymousId: toStringValue(record.anonymousId),
-        strategy: toStringValue(record.strategy, "mixed") as GenerationStrategy,
-        numbers: toNumberList(record.numbers),
-        bonus: toNumberOrNull(record.bonus),
-        reason: toStringValue(record.reason),
-        generatedAt: toStringValue(record.generatedAt),
-        targetRound: toNumberOrNull(record.targetRound),
-        matchedRound: toNumberOrNull(record.matchedRound),
-        matchCount: toNumberOrNull(record.matchCount),
-        bonusMatched: toBooleanValue(record.bonusMatched),
-        settledAt: typeof record.settledAt === "string" ? record.settledAt : null,
-        filters: toFiltersMap(record.filters)
-      } satisfies StoredGeneratedRecord;
-    })
-    .filter((entry): entry is StoredGeneratedRecord => entry !== null);
-}
-
 function toCurrentStrategyTotals(value: FirestorePrimitive | undefined): GeneratedStatsViewModel["currentStrategyTotals"] {
   if (!Array.isArray(value)) {
     return [];
@@ -718,8 +542,7 @@ function parseGeneratedRoundStatsDocument(document: FirestoreDocument): Generate
       currentTopNumbers: toNumberUsageSummaryList(view.currentTopNumbers),
       currentBottomNumbers: toNumberUsageSummaryList(view.currentBottomNumbers),
       matchDistribution: toMatchDistributionList(view.matchDistribution),
-      overlapDistribution: toOverlapDistribution(view.overlapDistribution),
-      recentRecords: toStoredGeneratedRecordList(view.recentRecords)
+      overlapDistribution: toOverlapDistribution(view.overlapDistribution)
     }
   };
 }
@@ -1126,7 +949,7 @@ export async function saveGeneratedRoundStatsSnapshot(targetRound: number, snaps
                 source: "aggregate",
                 computedAt: snapshot.computedAt ?? new Date().toISOString(),
                 sourceRecordCount: snapshot.sourceRecordCount,
-                view: snapshot.view
+                view: toPublicGeneratedStatsSnapshot(snapshot).view
               })
                 .filter(([_, value]) => value !== undefined)
                 .map(([key, value]) => [key, toFirestoreValue(value as FirestorePrimitive)])
@@ -1231,7 +1054,7 @@ async function refreshGeneratedRoundStatsWithAdmin(
     source: "aggregate" as const,
     computedAt,
     sourceRecordCount: allRecords.length,
-    view: buildGeneratedStatsViewModel(allRecords, latestDraw, currentRecords.slice(0, 4))
+    view: buildGeneratedStatsViewModel(allRecords, latestDraw)
   };
 
   await saveGeneratedRoundStatsSnapshot(targetRound, snapshot);

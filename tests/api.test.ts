@@ -210,7 +210,7 @@ test("generate api records stats through admin commit with request ledger", asyn
   const originalFetch = global.fetch;
   const restoreEnv = withAdminFirestoreEnv();
 
-  const commitRequestBodies: Array<{ writes?: Array<{ update?: { name?: string } }> }> = [];
+  const commitRequestBodies: Array<{ writes?: Array<{ update?: { name?: string; fields?: Record<string, unknown> } }> }> = [];
   let storedLedgerDocument: { name: string; fields: Record<string, unknown> } | null = null;
 
   global.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -293,6 +293,9 @@ test("generate api records stats through admin commit with request ledger", asyn
     assert.equal(commitRequestBodies[0]?.writes?.[2]?.update?.name?.endsWith("/generated_records/req-admin:1"), true);
     assert.equal(commitRequestBodies[1]?.writes?.length, 1);
     assert.equal(commitRequestBodies[1]?.writes?.[0]?.update?.name?.includes("/generated_round_stats/"), true);
+    const aggregateFields = commitRequestBodies[1]?.writes?.[0]?.update?.fields;
+    assert.ok(aggregateFields);
+    assert.doesNotMatch(JSON.stringify(aggregateFields), /recentRecords|anonymousId|req-admin|anon-test|filters/);
   } finally {
     global.fetch = originalFetch;
     restoreEnv();

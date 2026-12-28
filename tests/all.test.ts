@@ -10,3 +10,8 @@ import "./firestore-draw-sync.test";
 import "./remote-draws.test";
 import "./seo.test";
 import "./overlap.test";
+import "./data-integrity.test";
+import "./firestore-codec.test";
+import "./ad-review.test";
+
+import "./contact-support.test";
