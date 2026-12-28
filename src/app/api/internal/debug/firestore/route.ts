@@ -69,7 +69,7 @@ export async function GET(request: Request) {
       adminRead = {
         ok: false,
         latestRound: null,
-        error: error instanceof Error ? `${error.name}: ${error.message}` : "Unknown error"
+        error: "Admin read failed."
       };
     }
 
@@ -92,7 +92,7 @@ export async function GET(request: Request) {
         success: false,
         error: {
           code: "FIRESTORE_DEBUG_FAILED",
-          message: error instanceof Error ? error.message : "Unexpected debug error."
+          message: "Unexpected debug error."
         }
       },
       { status: 500 }

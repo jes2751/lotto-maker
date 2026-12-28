@@ -13,24 +13,7 @@ export async function getGeneratedStatsSnapshot(latestDraw: Draw | null): Promis
     const aggregate = await getGeneratedRoundStats(currentTargetRound);
 
     if (aggregate) {
-      let recentRecords = aggregate.view.recentRecords;
-
-      try {
-        const fetchedRecentRecords = await listGeneratedRecordsForRound(currentTargetRound, 4);
-        if (fetchedRecentRecords.length > 0) {
-          recentRecords = fetchedRecentRecords;
-        }
-      } catch (error) {
-        console.warn("[generated-stats] failed to load recent records for aggregate snapshot", error);
-      }
-
-      return {
-        ...aggregate,
-        view: {
-          ...aggregate.view,
-          recentRecords
-        }
-      };
+      return aggregate;
     }
   }
 
@@ -39,14 +22,13 @@ export async function getGeneratedStatsSnapshot(latestDraw: Draw | null): Promis
     latestDraw ? listGeneratedRecordsForRound(latestDraw.round) : Promise.resolve([])
   ]);
 
-  const recentRecords = currentRecords.slice(0, 4);
   const allRecords = [...currentRecords, ...evaluatedRecords];
   const sourceRecordCount = allRecords.length;
   const recomputedSnapshot: GeneratedStatsSnapshot = {
     source: "recomputed",
     computedAt: sourceRecordCount > 0 ? new Date().toISOString() : null,
     sourceRecordCount,
-    view: buildGeneratedStatsViewModel(allRecords, latestDraw, recentRecords)
+    view: buildGeneratedStatsViewModel(allRecords, latestDraw)
   };
 
   if (currentTargetRound && sourceRecordCount > 0) {
@@ -57,7 +39,7 @@ export async function getGeneratedStatsSnapshot(latestDraw: Draw | null): Promis
         source: "aggregate"
       };
     } catch (error) {
-      console.warn("[generated-stats] failed to backfill aggregate snapshot", error);
+      console.warn("[generated-stats] failed to backfill aggregate snapshot");
     }
   }
 
