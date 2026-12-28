@@ -18,7 +18,7 @@ function loadWidget():Promise<Widget>{
   return widgetLoader;
 }
 const control="mt-2 w-full rounded-xl border border-white/15 bg-slate-950/30 px-3 py-3 text-sm text-slate-300";
-const states:Record<string,string>={received:"접수",verification:"본인 또는 대리인 확인 진행",verified:"확인 완료",completed:"처리 통지 완료",closed:"종결"};
+const states:Record<string,string>={received:"접수",verification:"본인 또는 대리인 확인 진행",verified:"확인 완료",completed:"처리 통지 완료",denied:"거절 사유 및 이의 절차 통지 완료"};
 export function ContactForm({kind,sitekey}:{kind:"general"|"rights"|"status";sitekey:string}){
   const widgetRef=useRef<HTMLDivElement|null>(null),widgetId=useRef<string|null>(null),submitting=useRef(false);
   const [token,setToken]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[result,setResult]=useState<{received?:boolean;receipt?:string;code?:string;status?:string}|null>(null);
@@ -53,7 +53,7 @@ export function ContactForm({kind,sitekey}:{kind:"general"|"rights"|"status";sit
         <label>요청 유형<select className={control} name="category" required defaultValue=""><option value="" disabled>선택</option>{kind==="general"?<>
           <option value="display">화면 또는 접근성 오류</option><option value="data">데이터 정정 제안</option><option value="suggestion">기타 서비스 건의</option>
         </>:<>
-          <option value="access">열람</option><option value="correct-delete">정정·삭제</option><option value="stop">처리정지</option><option value="other">기타 개인정보 요청</option>
+          <option value="access">열람</option><option value="correct-delete">정정·삭제</option><option value="stop">처리정지</option><option value="withdraw-consent">동의 철회</option><option value="other">기타 개인정보 요청</option>
         </>}</select></label>
         {kind==="general"&&<label>관련 화면<select className={control} name="screen" defaultValue=""><option value="">선택하지 않음</option><option value="home">홈</option><option value="stats">통계</option><option value="research">연구</option><option value="draws">회차</option><option value="generate">생성</option><option value="check">대조</option><option value="guide">가이드</option><option value="other">기타</option></select></label>}
         <label>내용<textarea className={control} name="message" rows={4} minLength={5} maxLength={1000} required /></label>

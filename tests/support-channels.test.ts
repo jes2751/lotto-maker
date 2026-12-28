@@ -36,7 +36,7 @@ function database(){
 }
 function env(db:SupportDb):SupportEnv{
   return {SUPPORT_DB:db,SUPPORT_OPERATION_APPROVED:"1",SUPPORT_LOGGING_REVIEWED:"1",SUPPORT_RATE_RULES_READY:"1",
-    SUPPORT_GENERAL_ENABLED:"1",SUPPORT_GENERAL_RETENTION_READY:"1",SUPPORT_RIGHTS_ENABLED:"1",SUPPORT_RIGHTS_PROCESS_APPROVED:"1",
+    SUPPORT_ADMIN_ENABLED:"1",SUPPORT_GENERAL_ENABLED:"1",SUPPORT_GENERAL_RETENTION_READY:"1",SUPPORT_RIGHTS_ENABLED:"1",SUPPORT_RIGHTS_PROCESS_APPROVED:"1",
     SUPPORT_ORIGIN:"https://lotto-maker.cloud",SUPPORT_ACCESS_ISSUER:"https://example-team.cloudflareaccess.com",SUPPORT_ACCESS_AUDIENCE:"a".repeat(64),
     SUPPORT_OWNER_SUB:"synthetic-owner-id",SUPPORT_TURNSTILE_SITEKEY:"synthetic-test-key",SUPPORT_TURNSTILE_SECRET:"synthetic-secret",
     SUPPORT_OPERATOR:"Synthetic test operator",SUPPORT_PRIVACY_NOTICE:"Synthetic retention, processing and contact notice, not a production setting.",SUPPORT_RIGHTS_PROCEDURE:"Synthetic owner verification and response procedure."};
@@ -52,8 +52,9 @@ test("runtime gates independently disable channels; missing config and previews 
   const {db,sql}=database();
   const full=env(db);assert.ok(parseSupportConfig(full)?.general&&parseSupportConfig(full)?.rights);
   assert.equal(parseSupportConfig({}),null);
-  for(const key of ["SUPPORT_DB","SUPPORT_OPERATION_APPROVED","SUPPORT_LOGGING_REVIEWED","SUPPORT_RATE_RULES_READY","SUPPORT_ACCESS_ISSUER","SUPPORT_ACCESS_AUDIENCE","SUPPORT_OWNER_SUB","SUPPORT_TURNSTILE_SECRET","SUPPORT_OPERATOR","SUPPORT_PRIVACY_NOTICE"])assert.equal(parseSupportConfig({...full,[key]:undefined}),null);
+  for(const key of ["SUPPORT_DB","SUPPORT_ADMIN_ENABLED","SUPPORT_OPERATION_APPROVED","SUPPORT_LOGGING_REVIEWED","SUPPORT_RATE_RULES_READY","SUPPORT_ACCESS_ISSUER","SUPPORT_ACCESS_AUDIENCE","SUPPORT_OWNER_SUB"])assert.equal(parseSupportConfig({...full,[key]:undefined}),null);
   assert.equal(parseSupportConfig({...full,SUPPORT_ORIGIN:"https://preview.workers.dev"}),null);
+  for(const key of ["SUPPORT_TURNSTILE_SECRET","SUPPORT_OPERATOR","SUPPORT_PRIVACY_NOTICE"]){const adminOnly=parseSupportConfig({...full,[key]:undefined})!;assert.equal(adminOnly.admin,true);assert.equal(adminOnly.general,false);assert.equal(adminOnly.rights,false);}
   const generalOnly=parseSupportConfig({...full,SUPPORT_RIGHTS_PROCESS_APPROVED:"0"})!;
   assert.equal(generalOnly.rights,false);
   const rightsOnly=parseSupportConfig({...full,SUPPORT_GENERAL_RETENTION_READY:"0"})!;
@@ -77,9 +78,9 @@ test("strict POST validates body/origin/spam and only writes after checks; gener
   const result=await submitSupport(request("submit",fixture),config,deps);
   assert.equal(result.status,201);assert.deepEqual(await result.json(),{received:true});assert.match(result.headers.get("cache-control")??"",/no-store/);
   const store=d1Store(db);
-  const rows=await store.listGeneral(now);
+  const rows=(await store.listGeneral(now)).rows;
   assert.equal(rows.length,1);assert.equal(rows[0].expires_at, now+GENERAL_RETENTION_SECONDS);
-  assert.deepEqual(await store.listGeneral(now+GENERAL_RETENTION_SECONDS),[]);
+  assert.deepEqual((await store.listGeneral(now+GENERAL_RETENTION_SECONDS)).rows,[]);
   assert.equal((await adminSupport(request("admin",{action:"purge-general"}),config,{...deps,now:()=>now+GENERAL_RETENTION_SECONDS})).status,200);
   assert.equal(sql.prepare("SELECT count(*) n FROM support_general").get()?.n,0);
   sql.close();
@@ -93,23 +94,31 @@ test("rights receipt digest and status only; owner verification transitions comp
   assert.match(receipt,/^[a-f0-9]{32}$/);assert.match(code,/^[a-f0-9]{64}$/);
   const row=sql.prepare("SELECT * FROM support_rights").get()!;
   assert.notEqual(row.receipt_digest,code);assert.match(String(row.receipt_digest),/^[a-f0-9]{64}$/);
-  const lookup=(id:string,pass:string)=>statusSupport(request("status",{receipt:id,code:pass,token:"test-token"}),config,deps);
+  let lookupNumber=0;
+  const lookup=(id:string,pass:string)=>statusSupport(request("status",{receipt:id,code:pass,token:"status-token-"+(++lookupNumber)}),config,deps);
   const wrong=await lookup(receipt,"a".repeat(64)), missing=await lookup("0".repeat(32),code);
   assert.equal(wrong.status,404);assert.deepEqual(await wrong.json(),await missing.json());
   assert.deepEqual(await (await lookup(receipt,code)).json(),{status:"received"});
-  const list=()=>request("admin",{action:"list"});
+  const list=()=>request("admin",{action:"list",channel:"rights",group:"pending",cursor:null});
   assert.equal((await adminSupport(list(),config,denied)).status,403);
   const admin=await (await adminSupport(list(),config,deps)).json();
-  assert.equal(admin.rights.length,1);assert.equal(admin.general.length,0);
+  assert.equal(admin.rows.length,1);assert.equal(admin.next,null);
   assert.doesNotMatch(JSON.stringify(admin),/receipt_digest|synthetic-secret/);
-  const advance=(from:string,to:string,confirmed=true)=>adminSupport(request("admin",{action:"advance",id:receipt,from,to,confirmed}),config,deps);
-  assert.equal((await advance("received","completed")).status,400);
+  const advance=(from:string,to:string,confirmed:unknown)=>adminSupport(request("admin",{action:"advance",id:receipt,from,to,confirmed}),config,deps);
+  assert.equal((await advance("received","completed","result-notified")).status,400);
   assert.equal((await advance("received","verification",false)).status,400);
-  assert.equal((await advance("received","verification")).status,200);
-  assert.equal((await advance("received","verification")).status,409);
-  assert.equal((await advance("verification","verified")).status,200);
-  assert.equal((await advance("verified","completed")).status,200);
+  assert.equal((await advance("received","verification","started")).status,200);
+  assert.equal((await advance("received","verification","started")).status,409);
+  assert.equal((await advance("verification","verified","identity-checked")).status,200);
+  assert.equal((await advance("verified","completed","result-notified")).status,200);
   assert.deepEqual(await(await lookup(receipt,code)).json(),{status:"completed"});
+  const audit=await (await adminSupport(request("admin",{action:"audit",id:receipt}),config,deps)).json();
+  assert.equal(audit.history.length,3);
+  assert.equal(audit.history[2].to_status,"completed");
+  assert.equal(audit.history[2].changed_at,now);
+  assert.doesNotMatch(JSON.stringify(audit),/receipt_digest|message/);
+  assert.equal((await adminSupport(list(),config,deps)).status,200);
+  assert.equal((await (await adminSupport(request("admin",{action:"list",channel:"rights",group:"terminal",cursor:null}),config,deps)).json()).rows.length,1);
   await d1Store(db).purgeGeneral(now+10000000);
   assert.equal(sql.prepare("SELECT count(*) n FROM support_rights").get()?.n,1);
   sql.close();
@@ -121,7 +130,7 @@ test("atomic hourly limits retain no IP/visitor ID and bound successful writes",
   assert.equal(sql.prepare("SELECT count FROM support_rate").get()?.count,5);
   assert.deepEqual(sql.prepare("PRAGMA table_info(support_rate)").all().map(x=>x.name),["bucket","action","count"]);
   const config=parseSupportConfig(env(db))!;
-  const responses=await Promise.all(Array.from({length:32},()=>submitSupport(request("submit",fixture),config,deps)));
+  const responses=await Promise.all(Array.from({length:32},(_,i)=>submitSupport(request("submit",{...fixture,token:"test-token-"+i}),config,deps)));
   assert.equal(responses.filter(r=>r.status===201).length,30);
   assert.equal(responses.filter(r=>r.status===429).length,2);
   assert.equal(sql.prepare("SELECT count(*) n FROM support_general").get()?.n,30);
@@ -170,4 +179,47 @@ test("pre-hydration fallback cannot send receipt codes in query strings, and pre
   assert.doesNotMatch(form,/localStorage|sessionStorage|console\./);
   const config=readFileSync("wrangler.jsonc","utf8");
   assert.doesNotMatch(config,/SUPPORT_DB|SUPPORT_.*ENABLED/);
+});
+
+test("invalid challenges consume no accepted quota; parallel replay is atomically rejected",async()=>{
+  const {db,sql}=database(),config=parseSupportConfig(env(db))!;
+  for(let i=0;i<12;i++)assert.equal((await submitSupport(request("submit",{...fixture,token:"invalid-"+i}),config,{...deps,challenge:async()=>false})).status,400);
+  assert.equal(sql.prepare("SELECT count(*) n FROM support_rate").get()?.n,0);
+  const accepted=await Promise.all(Array.from({length:15},()=>submitSupport(request("submit",fixture),config,deps)));
+  assert.equal(accepted.filter(r=>r.status===201).length,1);
+  assert.equal(accepted.filter(r=>r.status===400).length,14);
+  assert.equal(sql.prepare("SELECT count(*) n FROM support_token_claim").get()?.n,1);
+  const off=parseSupportConfig({...env(db),SUPPORT_GENERAL_ENABLED:"0",SUPPORT_RIGHTS_ENABLED:"0"})!;
+  assert.equal(off.general,false);assert.equal(off.rights,false);assert.equal(off.admin,true);
+  assert.equal((await submitSupport(request("submit",fixture),off,deps)).status,503);
+  assert.equal((await adminSupport(request("admin",{action:"purge-general"}),off,{...deps,now:()=>now+GENERAL_RETENTION_SECONDS})).status,200);
+  assert.equal(sql.prepare("SELECT count(*) n FROM support_general").get()?.n,0);
+  assert.equal(sql.prepare("SELECT count(*) n FROM support_token_claim").get()?.n,0);
+  sql.close();
+});
+test("keyset paging preserves all same-time pending records and general records; refusal is explicit",async()=>{
+  const {db,sql}=database(),store=d1Store(db),config=parseSupportConfig(env(db))!;
+  for(let i=0;i<205;i++){
+    const id=i.toString(16).padStart(32,"0");
+    await store.createRights({id,category:"withdraw-consent",message:"synthetic",created_at:now,updated_at:now,status:"received"},"a".repeat(64));
+    await store.createGeneral({id,category:"display",screen:"stats",message:"synthetic",created_at:now,expires_at:now+100});
+  }
+  for(const get of [()=>store.listRights("pending"),()=>store.listGeneral(now)]){
+    const first=await get();assert.equal(first.rows.length,100);assert.ok(first.next);
+  }
+  for(const get of [(after:import("../src/lib/support/store").Cursor|null)=>store.listRights("pending",after),(after:import("../src/lib/support/store").Cursor|null)=>store.listGeneral(now,after)]){
+    const ids:string[]=[];let cursor:import("../src/lib/support/store").Cursor|null=null;
+    do{const result:import("../src/lib/support/store").Page<{id:string}>=await get(cursor);ids.push(...result.rows.map(r=>r.id));cursor=result.next;}while(cursor);
+    assert.equal(ids.length,205);assert.equal(new Set(ids).size,205);
+  }
+  const id="0".repeat(32);
+  const advance=(from:string,to:string,confirmed:unknown)=>adminSupport(request("admin",{action:"advance",id,from,to,confirmed}),config,deps);
+  assert.equal((await advance("received","denied","lawful-refusal-notified")).status,400);
+  assert.equal((await advance("received","verification","started")).status,200);
+  assert.equal((await advance("verification","denied",true)).status,400);
+  assert.equal((await advance("verification","denied","lawful-refusal-notified")).status,200);
+  assert.equal((await store.listRights("terminal")).rows.length,1);
+  assert.equal((await store.rightsAudit(id)).length,2);
+  assert.equal((await adminSupport(request("admin",{action:"list",channel:"rights",group:"pending",cursor:{at:-1,id}}),config,deps)).status,400);
+  sql.close();
 });

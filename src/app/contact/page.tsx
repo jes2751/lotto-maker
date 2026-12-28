@@ -14,7 +14,7 @@ export default async function ContactPage(){
   const config=getSupportConfig();
   // Do not load forms, script or sitekey on Preview/local origins.
   const h=config?await headers():null;
-  const ready=h?.get("host")===config?.hostname?config:null;
+  const ready=h?.get("host")===config?.hostname&&config&&(config.general||config.rights)?config:null;
   return (
     <div className="mx-auto flex max-w-4xl info-reading flex-col gap-4 px-4 py-6 sm:gap-8 sm:px-6 sm:py-12">
       <section className="panel">
@@ -31,7 +31,7 @@ export default async function ContactPage(){
       </section>
       <section className="panel" aria-labelledby="rights-title">
         <h2 id="rights-title" className="text-xl font-semibold sm:text-2xl text-white">개인정보 권리 행사</h2>
-        <p className="mt-3 text-sm text-slate-300">개인정보 열람, 정정·삭제, 처리정지 등 권리 행사는 일반 건의와 달리 확인 및 응답 절차를 따릅니다.</p>
+        <p className="mt-3 text-sm text-slate-300">개인정보 열람, 정정·삭제, 처리정지, 동의 철회 등 권리 행사는 일반 건의와 달리 확인 및 응답 절차를 따릅니다.</p>
         {ready?.rights?<><p className="mt-3 text-sm text-slate-300 whitespace-pre-wrap">{ready.rightsProcedure}</p>
         <p className="mt-3 text-sm text-slate-300">주민등록번호, 신분증, 비밀번호, 계정·결제·복권 비밀정보를 이 양식에 기재하지 마세요. 별도 본인 또는 대리인 확인과 안전한 응답 절차를 진행합니다.</p><ContactForm kind="rights" sitekey={ready.sitekey}/></>:<p className="mt-3 text-sm text-slate-400">본인·대리인 확인 절차와 책임자 연락 수단이 확정되기 전까지 접수 기능을 제공하지 않습니다.</p>}
         <Link href="/privacy" className="mt-3 inline-block text-teal underline">개인정보처리방침 확인</Link>
