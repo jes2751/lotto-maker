@@ -3,11 +3,8 @@ import Link from "next/link";
 import { siteConfig } from "@/lib/site";
 
 const content = {
-  introLabel: "Lotto Maker Lab",
-  introTitle: "결과, 생성, 통계, 가이드를 각각 분리해서 보여주는 로또 서비스",
-  introDescription:
-    "사용자가 먼저 필요한 정보를 보고, 그다음에 설명과 가이드를 천천히 살펴볼 수 있도록 구성했습니다. 제품 페이지와 가이드 페이지는 역할을 나눠서 운영합니다.",
-  introNote:
+  introLabel: "로또 데이터 연구소",
+    introNote:
     "과거 추첨 결과와 생성 통계는 다음 당첨을 예측하거나 당첨을 보장하지 않습니다.",
   linkGroups: [
     {
@@ -37,16 +34,14 @@ const content = {
 
 export function SiteFooter() {
   return (
-    <footer className="relative z-10 mt-4 pt-2 sm:mt-16 sm:pt-10">
+    <footer className="research-footer relative z-10 mt-2 border-t border-white/10 pt-4 sm:mt-8 sm:pt-6">
       <div className="mx-auto max-w-6xl px-4 pb-6 sm:px-6 sm:pb-10">
-        <div className="panel grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-[1.4fr_1fr_1fr] md:gap-10">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-4 md:grid-cols-[1.4fr_1fr_1fr] md:gap-8">
           <section className="col-span-2 min-w-0 max-w-lg md:col-span-1">
-            <p className="font-outfit text-[0.78rem] font-bold uppercase tracking-[0.2em] text-teal/85">
+            <p className="text-base font-semibold text-white">
               {content.introLabel}
             </p>
-            <h2 className="mt-3 max-w-md text-xl font-bold leading-snug text-white">{content.introTitle}</h2>
-            <p className="mt-4 text-sm leading-7 text-slate-300">{content.introDescription}</p>
-            <p className="mt-4 text-sm text-slate-400">{content.introNote}</p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-400">{content.introNote}</p>
           </section>
 
           {content.linkGroups.map((group) => (

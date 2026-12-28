@@ -179,7 +179,9 @@ test("mobile navigation keeps all links and labeled compact footer groups", () =
   const footer = renderToStaticMarkup(createElement(SiteFooter));
   assert.match(header, /<nav aria-label="주 메뉴"/);
   assert.equal((header.match(/min-h-\[44px\]/g) ?? []).length, 6);
-  assert.match(header, /overflow-x-auto/);
+  assert.match(header, /research-nav/);
+  assert.doesNotMatch(header, /overflow-x-auto/);
+  assert.match(header, /md:sticky/);
   assert.match(footer, /grid-cols-2/);
   assert.match(footer, /col-span-2 min-w-0/);
   assert.match(footer, /<nav aria-label="서비스"/);
@@ -187,4 +189,21 @@ test("mobile navigation keeps all links and labeled compact footer groups", () =
   for (const path of ["/privacy", "/terms", "/policies/ads", "/contact", "/faq", "/about"]) {
     assert.ok(footer.includes(`href="${path}"`), path);
   }
+});
+
+
+test("research overview has aligned metrics, separated draw numbers and descriptive context", async () => {
+  const html = renderToStaticMarkup(await HomePage());
+  assert.match(html, /로또 데이터 연구소/);
+  assert.match(html, /통계는 예측이 아닙니다/);
+  assert.match(html, /집계 기준: 전체/);
+  assert.equal((html.match(/role="listitem"/g) ?? []).length, 6);
+  assert.match(html, /class="research-bonus"/);
+  assert.equal((html.match(/class="research-metric"/g) ?? []).length, 3);
+  assert.match(html, /<th scope="col">출현 횟수<\/th>/);
+  assert.doesNotMatch(html, /가장 많이 포함된 번호/);
+  const css = readFileSync("src/app/globals.css", "utf8");
+  assert.match(css, /\.research-ball-grid\s*\{[\s\S]*?repeat\(6, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.research-metrics\s*\{[\s\S]*?repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.research-footer:lang\(ko\)\s*\{\s*text-align: start;\s*word-break: keep-all;\s*overflow-wrap: anywhere;/);
 });
