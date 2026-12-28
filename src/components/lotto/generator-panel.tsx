@@ -6,7 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ShareCard } from "@/components/lotto/share-card";
 
 import { NumberSet } from "@/components/lotto/number-set";
-import { createRequestId, getAnonymousId } from "@/lib/generated-stats/client";
+import { StaticGenerationService } from "@/lib/lotto/generation";
+import { seedDraws } from "@/lib/data/seed-draws";
 import type {
   GeneratedSet,
   GenerationFilters,
@@ -81,7 +82,7 @@ const oddEvenOptions: Array<{ value: OddEvenFilter; label: string }> = [
   { value: "even-heavy", label: "짝수 비중 높게" }
 ];
 
-type RecordStatus = "idle" | "recording" | "recorded" | "failed";
+const localGenerationService = new StaticGenerationService(seedDraws);
 
 interface GeneratorPanelProps {
   targetRound?: number | null;
@@ -128,10 +129,6 @@ function persistSavedSets(nextSavedSets: GeneratedSet[]) {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextSavedSets));
 }
 
-function buildStatsHref(value: number) {
-  return `/stats/numbers/${value}`;
-}
-
 export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
   const [strategy, setStrategy] = useState<GenerationStrategy>("mixed");
   const [count, setCount] = useState(5);
@@ -147,7 +144,6 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
   const [error, setError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
-  const [recordStatus, setRecordStatus] = useState<RecordStatus>("idle");
 
   const fixedNumbers = useMemo(() => parseNumberInput(fixedNumbersInput), [fixedNumbersInput]);
   const excludedNumbers = useMemo(() => parseNumberInput(excludedNumbersInput), [excludedNumbersInput]);
@@ -199,42 +195,14 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
   async function generate() {
     setLoading(true);
     setError(null);
-    setRecordStatus("idle");
-    const anonymousId = getAnonymousId();
-    const requestId = createRequestId();
-
     try {
-      const response = await fetch("/api/v1/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          request_id: requestId,
-          strategy,
-          count,
-          anonymous_id: anonymousId,
-          filters: {
-            fixed_numbers: filters.fixedNumbers,
-            excluded_numbers: filters.excludedNumbers,
-            odd_even: filters.oddEven,
-            sum_min: filters.sumMin,
-            sum_max: filters.sumMax,
-            allow_consecutive: filters.allowConsecutive
-          }
-        })
-      });
-
-      const payload = await response.json();
-
-      if (!response.ok || !payload.success) {
-        throw new Error(payload.error?.message ?? "번호 생성에 실패했습니다.");
-      }
-
-      const nextSets = payload.data.sets as GeneratedSet[];
-      const recordedByApi = payload.data.statsRecorded === true;
+      if (!Number.isInteger(count) || count < 1 || count > 5) throw new Error("세트 수는 1~5개입니다.");
+      if (fixedNumbers.length > 5 || excludedNumbers.length > 35 || fixedNumbers.some(n => excludedNumbers.includes(n))) throw new Error("고정수와 제외수 조건을 확인해 주세요.");
+      if (filters.sumMin !== null && filters.sumMax !== null && Number(filters.sumMin) > Number(filters.sumMax)) throw new Error("합계 조건을 확인해 주세요.");
+      const nextSets = await localGenerationService.generate({ strategy, count, filters });
       setSets(nextSets);
       setCopiedId(null);
       setSavedId(null);
-      setRecordStatus(recordedByApi ? "recorded" : "failed");
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : "번호 생성에 실패했습니다.");
     } finally {
@@ -348,8 +316,8 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
               <h3 className="mt-3 text-2xl font-semibold text-white">이번 회차 기준으로 바로 생성합니다</h3>
               <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-400">
                 {strategy === "filter"
-                  ? "조건을 다듬은 뒤 생성하고, 결과는 통계와 저장으로 바로 이어집니다."
-                  : "지금 전략으로 바로 생성하고, 나온 결과를 공식 흐름과 유저 흐름으로 이어 봅니다."}
+                  ? "입력 조건은 기기에서 처리하며 서버에 전송하지 않습니다."
+                  : "생성 결과는 기기에서만 처리합니다."}
               </p>
             </div>
             <span className="status-badge whitespace-nowrap">Ready</span>
@@ -367,7 +335,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
                     </div>
                     <div className="kpi-cell">
                       <p className="text-sm text-slate-400">저장 방식</p>
-                      <p className="mt-2 text-2xl font-semibold text-white">익명 반영</p>
+                      <p className="mt-2 text-2xl font-semibold text-white">기기 내 저장</p>
                     </div>
                   </div>
                 </div>
@@ -535,8 +503,8 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
               <span className="signal-row-dot" />
               <span>
                 {targetRound
-                  ? `${targetRound}회 대상 번호로 기록되며, 생성 결과는 공개 생성 통계에도 익명으로 반영됩니다.`
-                  : "다음 회차 기준을 계산한 뒤 생성 결과를 기록합니다."}
+                  ? `${targetRound}회 기준이며 신규 생성 기록을 서버에 보관하지 않습니다.`
+                  : "신규 생성 결과를 서버에 보관하지 않습니다."}
               </span>
             </div>
 
@@ -559,7 +527,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
             <div>
               <h2 className="mt-3 text-2xl font-semibold text-white">생성된 번호</h2>
               <p className="mt-2 text-sm text-slate-400">
-                생성한 번호는 번호 통계와 연결되고, 공개 생성 통계에도 익명으로 반영됩니다.
+                생성 결과는 이 기기에서만 처리되며 공개 집계에 추가하지 않습니다.
               </p>
             </div>
             <span className="rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.22em] text-slate-400">
@@ -569,15 +537,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
 
           {targetRound ? (
             <div className="mt-4 rounded-[22px] border border-white/10 bg-white/5 px-5 py-4 text-sm text-slate-300">
-              현재 생성 결과는 <strong>{targetRound}회</strong> 대상 번호로 기록됩니다.
-            </div>
-          ) : null}
-
-          {recordStatus !== "idle" ? (
-            <div role="status" className="mt-4 rounded-[22px] border border-white/10 bg-white/5 px-5 py-4 text-sm text-slate-300">
-              {recordStatus === "recording" && "생성 통계에 반영 중입니다."}
-              {recordStatus === "recorded" && "생성 통계에 반영됐습니다."}
-              {recordStatus === "failed" && "번호는 생성됐지만 생성 통계 기록에는 실패했습니다."}
+              현재 생성 결과는 <strong>{targetRound}회</strong> 기준으로 표시됩니다.
             </div>
           ) : null}
 
@@ -600,15 +560,15 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
                   </div>
                 </div>
                 <div className="mt-4">
-                  <NumberSet numbers={set.numbers} bonus={set.bonus} hrefBuilder={buildStatsHref} />
+                  <NumberSet numbers={set.numbers} bonus={set.bonus} />
                 </div>
                 <p className="mt-4 text-sm leading-7 text-slate-400">이 조합의 당첨 확률은 다른 조합과 동일합니다.</p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <Link
-                    href={`/stats/numbers/${set.numbers[0]}`}
+                    href="/stats" prefetch={false}
                     className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
                   >
-                    번호 통계 보기
+                    공식 통계 보기
                   </Link>
                   <button
                     type="button"
@@ -663,7 +623,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
                   </div>
                 </div>
                 <div className="mt-4">
-                  <NumberSet numbers={set.numbers} bonus={set.bonus} hrefBuilder={buildStatsHref} />
+                  <NumberSet numbers={set.numbers} bonus={set.bonus} />
                 </div>
                 <p className="mt-4 text-xs text-slate-500">{new Date(set.generatedAt).toLocaleString("ko-KR")}</p>
               </article>

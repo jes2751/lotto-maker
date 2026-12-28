@@ -3,7 +3,6 @@ import { fetchOfficialDraw } from "@/lib/data/draw-sync";
 import {
   getLatestStoredLottoDraw,
   hasFirestoreAdminEnv,
-  settleGeneratedRecordsForDraw,
   upsertLottoDrawRecords
 } from "@/lib/firebase/admin";
 import type { Draw } from "@/types/lotto";
@@ -68,8 +67,8 @@ export async function syncFirestoreDraws(options?: { forceSeedAll?: boolean }) {
   }
 
   const result = await upsertLottoDrawRecords(incomingDraws);
-  const settlementResults = await Promise.all(incomingDraws.map((draw) => settleGeneratedRecordsForDraw(draw)));
-  const settledCount = settlementResults.reduce((sum, item) => sum + item.settled, 0);
+  // Existing user records are not processed during public draw sync.
+  const settledCount = 0;
 
   return {
     mode: "sync",

@@ -16,7 +16,7 @@ const content = {
     eyebrow: "사이트 생성 통계",
     title: "사이트에 기록된 생성 세트의 분포",
     description:
-      "현재 회차 대상의 사이트 생성 기록을 집계합니다. 실제 구매 내역이나 고유 이용자 수가 아니며, 다음 추첨 확률과 당첨금을 예측할 수 없습니다.",
+      "기존에 저장된 집계 자료만 표시합니다. 신규 생성 기록 수집 및 집계 갱신은 중단되었습니다. 실제 구매 내역이나 고유 이용자 수가 아니며, 다음 추첨 확률과 당첨금을 예측할 수 없습니다.",
     links: [
       { href: "/generate", label: "생성기 보기", primary: true },
       { href: "/stats", label: "공식 통계 보기" }
@@ -29,19 +29,19 @@ const content = {
         body: "장기 통계와 회차별 결과를 먼저 보고 군중 흐름과 비교할 수 있습니다."
       },
       {
-        href: "/generate",
-        kicker: "생성",
-        title: "번호를 만든 뒤 사람들 선택과 비교하기",
-        body: "지금 세트를 만든 뒤 같은 회차의 전체 선택 흐름과 바로 비교할 수 있습니다."
+        href: "/research",
+        kicker: "연구 안내",
+        title: "기존 자료의 의미 확인하기",
+        body: "기존 집계는 과거에 저장된 자료이며 현재 이용자 선택을 나타내지 않습니다."
       }
     ],
-    pills: ["이번 회차 전체", "전략 점유율", "번호 집중도"]
+    pills: ["기존 집계", "전략 점유율", "번호 집중도"]
   },
   en: {
     eyebrow: "Generated records",
     title: "Distribution of recorded generated sets",
     description:
-      "These statistics describe sets generated on this site, not ticket sales or unique users. They do not predict winning odds or prizes.",
+      "This archive shows existing aggregates only; new collection and updates are paused. Existing statistics describe sets previously generated on this site, not ticket sales or unique users. They do not predict winning odds or prizes.",
     links: [
       { href: "/generate", label: "View generator", primary: true },
       { href: "/stats", label: "Open stats" }
@@ -54,13 +54,13 @@ const content = {
         body: "Check long-term and round-level draw results before comparing crowd behavior."
       },
       {
-        href: "/generate",
-        kicker: "Generate",
-        title: "Create a set and compare it with the crowd",
-        body: "Generate a new set, then compare it against the full current-round public flow."
+        href: "/research",
+        kicker: "Research",
+        title: "Understand archived statistics",
+        body: "Existing aggregates do not reflect current user selections."
       }
     ],
-    pills: ["full current round", "strategy share", "number concentration"]
+    pills: ["archived aggregate", "strategy share", "number concentration"]
   }
 } as const;
 
@@ -95,7 +95,7 @@ export default async function GeneratedStatsPage() {
     latestDraw = await drawRepository.getLatest();
     snapshot = await getGeneratedStatsSnapshot(latestDraw);
   } catch (error) {
-    console.error("[generated-stats] failed to load snapshot", error);
+    console.error("[generated-stats] failed to load snapshot");
   }
 
   return (
@@ -188,15 +188,15 @@ export default async function GeneratedStatsPage() {
               <span className="signal-row-dot" />
               <span>
                 {locale === "ko"
-                  ? "사이트에 저장된 현재 회차 생성 기록을 기준으로 집계한 통계입니다."
-                  : "The display summarizes records from the current round."}
+                  ? "기존 집계의 회차 및 계산 시각을 확인하세요. 신규 개인 기록은 수집하지 않습니다."
+                  : "Refer to the archived round and calculation timestamp."}
               </span>
             </div>
           </div>
         </div>
       </section>
 
-      <GeneratedStatsDashboard snapshot={toPublicGeneratedStatsSnapshot(snapshot)} />
+      {snapshot.source !== "empty" && <GeneratedStatsDashboard snapshot={toPublicGeneratedStatsSnapshot(snapshot)} />}
     </div>
   );
 }

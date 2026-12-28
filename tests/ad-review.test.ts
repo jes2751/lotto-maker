@@ -54,5 +54,5 @@ test("probability guides identify assumptions and link educational sources", () 
 test("privacy policy reflects disabled QR and separate server comparison", () => {
   const html = renderToStaticMarkup(createElement(PrivacyPage));
   assert.match(html, /QR 사진 및 카메라 판독은 공식 티켓 형식과 실제 기기 검증이 완료될 때까지 제공하지 않습니다/);
-  assert.match(html, /직접 입력한 6개 번호를 결과 비교를 위해 서버에 전송합니다/);
+  assert.match(html, /입력한 번호를 서버에 전송하거나 저장하지 않습니다/);
 });

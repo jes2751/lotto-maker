@@ -4,11 +4,9 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 
 import { NumberBall } from "@/components/lotto/number-ball";
-import type { Draw } from "@/types/lotto";
+import { compareDraw, compareHistory, type CheckDraw, type PrizeRank, type HistoryMatch } from "@/lib/lotto/local-check";
 
 /* ── Prize logic (Korean Lotto 6/45) ──────────────────────── */
-
-type PrizeRank = 1 | 2 | 3 | 4 | 5 | null;
 
 interface CheckResult {
   rank: PrizeRank;
@@ -18,56 +16,45 @@ interface CheckResult {
   color: string;
 }
 
-interface HistoryMatch {
-  round: number;
-  drawDate: string;
-  rank: NonNullable<PrizeRank>;
-  matchedNumbers: number[];
-  winningNumbers: number[];
-  bonusMatched: boolean;
-  bonusNumber: number;
-}
-
 type CheckMode = "single" | "history";
 
 function checkPrize(
   userNumbers: number[],
-  draw: Draw
+  draw: CheckDraw
 ): CheckResult {
-  const matched = userNumbers.filter((n) => draw.numbers.includes(n));
-  const bonusMatched = userNumbers.includes(draw.bonus);
+  const { matchedNumbers: matched, bonusMatched } = compareDraw(userNumbers, draw);
   const matchCount = matched.length;
 
   if (matchCount === 6)
-    return { rank: 1, matchedNumbers: matched, bonusMatched, label: "1등 당첨!", color: "from-amber-400 to-yellow-500" };
+    return { rank: 1, matchedNumbers: matched, bonusMatched, label: "1등 기준 일치", color: "from-amber-400 to-yellow-500" };
   if (matchCount === 5 && bonusMatched)
-    return { rank: 2, matchedNumbers: matched, bonusMatched, label: "2등 당첨!", color: "from-sky-400 to-blue-500" };
+    return { rank: 2, matchedNumbers: matched, bonusMatched, label: "2등 기준 일치", color: "from-sky-400 to-blue-500" };
   if (matchCount === 5)
-    return { rank: 3, matchedNumbers: matched, bonusMatched, label: "3등 당첨!", color: "from-rose-400 to-pink-500" };
+    return { rank: 3, matchedNumbers: matched, bonusMatched, label: "3등 기준 일치", color: "from-rose-400 to-pink-500" };
   if (matchCount === 4)
-    return { rank: 4, matchedNumbers: matched, bonusMatched, label: "4등 당첨!", color: "from-emerald-400 to-green-500" };
+    return { rank: 4, matchedNumbers: matched, bonusMatched, label: "4등 기준 일치", color: "from-emerald-400 to-green-500" };
   if (matchCount === 3)
-    return { rank: 5, matchedNumbers: matched, bonusMatched, label: "5등 당첨!", color: "from-violet-400 to-purple-500" };
+    return { rank: 5, matchedNumbers: matched, bonusMatched, label: "5등 기준 일치", color: "from-violet-400 to-purple-500" };
 
-  return { rank: null, matchedNumbers: matched, bonusMatched, label: "아쉽지만 미당첨", color: "from-slate-500 to-slate-600" };
+  return { rank: null, matchedNumbers: matched, bonusMatched, label: "당첨 기준과 불일치", color: "from-slate-500 to-slate-600" };
 }
 
 /* ── Component ────────────────────────────────────────────── */
 
 interface CheckerPanelProps {
-  latestDraw: Draw;
+  latestDraw: CheckDraw;
+  draws: CheckDraw[];
 }
 
-export function CheckerPanel({ latestDraw }: CheckerPanelProps) {
+export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
   const [checkMode, setCheckMode] = useState<CheckMode>("single");
   const [roundInput, setRoundInput] = useState(String(latestDraw.round));
-  const [draw, setDraw] = useState<Draw>(latestDraw);
+  const [draw, setDraw] = useState<CheckDraw>(latestDraw);
   const [numberInputs, setNumberInputs] = useState<string[]>(["", "", "", "", "", ""]);
   const [result, setResult] = useState<CheckResult | null>(null);
   const [historyResult, setHistoryResult] = useState<HistoryMatch[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [fetchingRound, setFetchingRound] = useState(false);
 
   const updateNumber = useCallback((index: number, value: string) => {
     setNumberInputs((prev) => {
@@ -86,51 +73,24 @@ export function CheckerPanel({ latestDraw }: CheckerPanelProps) {
     }
   }, []);
 
-  async function fetchRound(round: number) {
-    setFetchingRound(true);
+  function loadRound(round: number) {
+    const nextDraw = draws.find(item => item.round === round);
+    setResult(null);
+    setHistoryResult(null);
+    if (!nextDraw) { setError("보관된 공식 회차 자료에서 해당 회차를 찾을 수 없습니다."); return; }
     setError(null);
-    try {
-      const res = await fetch(`/api/v1/draws/${round}`);
-      const payload = await res.json();
-      if (!res.ok || !payload.success) {
-        throw new Error(payload.error?.message ?? "회차 데이터를 불러올 수 없습니다.");
-      }
-      setDraw(payload.data as Draw);
-      setResult(null);
-      setHistoryResult(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "회차 데이터를 불러올 수 없습니다.");
-    } finally {
-      setFetchingRound(false);
-    }
+    setDraw(nextDraw);
   }
 
   function handleRoundChange() {
     const round = Number.parseInt(roundInput, 10);
     if (!Number.isInteger(round) || round < 1) {
       setError("유효한 회차 번호를 입력하세요.");
+      setResult(null);
+      setHistoryResult(null);
       return;
     }
-    void fetchRound(round);
-  }
-
-  async function fetchHistory(numbers: number[]) {
-    try {
-      const res = await fetch("/api/v1/check-history", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ numbers })
-      });
-      const payload = await res.json();
-      if (!res.ok || !payload.success) {
-        throw new Error(payload.error?.message ?? "전체 회차 이력 조회에 실패했습니다.");
-      }
-      setHistoryResult(payload.data.matches as HistoryMatch[]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "이력 조회에 실패했습니다.");
-    } finally {
-      setLoading(false);
-    }
+    loadRound(round);
   }
 
   function handleCheck() {
@@ -153,13 +113,19 @@ export function CheckerPanel({ latestDraw }: CheckerPanelProps) {
     }
 
     if (checkMode === "single") {
+      if (Number(roundInput) !== draw.round) {
+        setError("먼저 일치하는 회차 자료를 선택하세요.");
+        setLoading(false);
+        return;
+      }
       const checkResult = checkPrize(parsed, draw);
       setResult(checkResult);
       setHistoryResult(null);
       setLoading(false);
     } else {
       setResult(null);
-      void fetchHistory(parsed);
+      setHistoryResult(compareHistory(parsed, draws));
+      setLoading(false);
     }
   }
 
@@ -171,9 +137,9 @@ export function CheckerPanel({ latestDraw }: CheckerPanelProps) {
   }
 
   const rankDescriptions: Record<number, string> = {
-    1: "6개 번호가 일치합니다. 1등 당첨!",
-    2: "5개 + 보너스 번호가 일치합니다! 2등 당첨!",
-    3: "5개 번호가 일치합니다! 3등 당첨!",
+    1: "6개 번호가 일치합니다. 1등 기준 일치",
+    2: "5개 + 보너스 번호가 일치합니다! 2등 기준 일치",
+    3: "5개 번호가 일치합니다! 3등 기준 일치",
     4: "4개 번호가 일치합니다. 4등",
     5: "3개 번호가 일치합니다. 5등",
   };
@@ -211,7 +177,7 @@ export function CheckerPanel({ latestDraw }: CheckerPanelProps) {
               checkMode === "history" ? "border-accent bg-accent/10 text-white flex items-center gap-2" : "border-white/10 text-slate-300 hover:border-white/30"
             }`}
           >
-            역대 전체 당첨 이력
+            보관된 전체 회차 대조
             {checkMode === "history" && <span className="rounded-full bg-accent text-white px-2 py-0.5 text-[0.65rem] uppercase tracking-wider font-bold">New</span>}
           </button>
         </div>
@@ -237,10 +203,10 @@ export function CheckerPanel({ latestDraw }: CheckerPanelProps) {
               <button
                 type="button"
                 onClick={handleRoundChange}
-                disabled={fetchingRound}
+
                 className="rounded-full border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-slate-200 transition hover:border-white/30 disabled:opacity-50"
               >
-                {fetchingRound ? "조회 중..." : "회차 불러오기"}
+                회차 불러오기
               </button>
             </div>
 
@@ -251,7 +217,7 @@ export function CheckerPanel({ latestDraw }: CheckerPanelProps) {
                   <p className="mt-1 text-xl font-semibold text-white">{draw.round}회 ({draw.drawDate})</p>
                 </div>
                 <Link
-                  href={`/draws/${draw.round}`}
+                  href={`/draws/${draw.round}`} prefetch={false}
                   className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-300 transition hover:border-white/30"
                 >
                   회차 상세 보기
@@ -444,7 +410,7 @@ export function CheckerPanel({ latestDraw }: CheckerPanelProps) {
               <button type="button" onClick={handleClear} className="cta-button">
                 다른 번호 확인하기
               </button>
-              <Link href={`/draws/${draw.round}`} className="rounded-full border border-white/10 px-5 py-3 text-sm text-slate-200 transition hover:border-white/30">
+              <Link href={`/draws/${draw.round}`} prefetch={false} className="rounded-full border border-white/10 px-5 py-3 text-sm text-slate-200 transition hover:border-white/30">
                 {draw.round}회 상세 보기
               </Link>
             </div>
@@ -459,13 +425,13 @@ export function CheckerPanel({ latestDraw }: CheckerPanelProps) {
             <div>
               <p className="eyebrow">전체 회차 이력</p>
               <h2 className="mt-3 text-2xl font-semibold text-white">
-                총 {historyResult.length}번의 당첨 기록이 있습니다.
+                보관된 공식 자료와 일치하는 결과 {historyResult.length}건
               </h2>
               <p className="mt-2 text-sm text-slate-400">
-                1등 {historyResult.filter(r => r.rank === 1).length}회 / 
-                2등 {historyResult.filter(r => r.rank === 2).length}회 / 
-                3등 {historyResult.filter(r => r.rank === 3).length}회 / 
-                4등 {historyResult.filter(r => r.rank === 4).length}회 / 
+                1등 {historyResult.filter(r => r.rank === 1).length}회 /
+                2등 {historyResult.filter(r => r.rank === 2).length}회 /
+                3등 {historyResult.filter(r => r.rank === 3).length}회 /
+                4등 {historyResult.filter(r => r.rank === 4).length}회 /
                 5등 {historyResult.filter(r => r.rank === 5).length}회
               </p>
             </div>
@@ -478,13 +444,13 @@ export function CheckerPanel({ latestDraw }: CheckerPanelProps) {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <span className={`inline-flex rounded-full border px-3 py-1 font-semibold text-sm ${getRankBadgeColor(match.rank)}`}>
-                        {match.rank}등 당첨
+                        {match.rank}등 기준 일치
                       </span>
                       <p className="text-sm font-semibold text-white">{match.round}회</p>
                       <p className="text-xs text-slate-500">{match.drawDate}</p>
                     </div>
                     <Link
-                      href={`/draws/${match.round}`}
+                      href={`/draws/${match.round}`} prefetch={false}
                       className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-300 transition hover:border-white/30"
                     >
                       회차 상세 보기

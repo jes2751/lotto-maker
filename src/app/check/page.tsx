@@ -22,7 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CheckPage() {
-  const latestDraw = await drawRepository.getLatest();
+  const draws = (await drawRepository.getAll()).map(({ round, drawDate, numbers, bonus }) => ({ round, drawDate, numbers, bonus }));
+  const latestDraw = draws[0] ?? null;
   const siteUrl = getSiteUrl();
 
   if (!latestDraw) {
@@ -77,7 +78,8 @@ export default async function CheckPage() {
         <p className="research-caption mt-3">티켓 QR 사진·코드와 검증번호를 다른 사람과 공유하지 마세요. 실물 티켓과 공식 추첨 결과를 대조하세요.</p>
         <a href="https://m.dhlottery.co.kr/guide/wnrGuide" className="research-text-link mt-2" rel="noreferrer">동행복권 공식 당첨금 안내 →</a>
       </section>
-      <CheckerPanel latestDraw={latestDraw} />
+      <p className="research-caption">보관된 공식 회차 {draws.length}건을 기기 안에서 대조합니다. 입력 번호는 서버로 전송하거나 저장하지 않습니다.</p>
+      <CheckerPanel latestDraw={latestDraw} draws={draws} />
     </div>
   );
 }

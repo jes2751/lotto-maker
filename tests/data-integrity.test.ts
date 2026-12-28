@@ -2,44 +2,37 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { GET as getHealth } from "../src/app/api/health/route";
 import { POST as checkHistory } from "../src/app/api/v1/check-history/route";
+import { compareDraw, compareHistory, isValidCheckNumbers } from "../src/lib/lotto/local-check";
 import { getArchiveFreshness, isArchiveUpdateDue } from "../src/lib/data/archive-freshness";
 import { fetchOfficialDraw, validateDraw } from "../src/lib/data/draw-sync";
 import { planArchiveUpdate } from "../src/lib/data/archive-sync-plan";
 import { localDraws } from "../src/lib/data/local-draws";
 
-function postHistory(body: string) {
-  return checkHistory(new Request("http://localhost/api/v1/check-history", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body
-  }));
-}
-
-test("history check rejects malformed requests, duplicates and non-integer numbers", async () => {
-  for (const body of [
-    "{",
-    "null",
-    "{}",
-    JSON.stringify({ numbers: [1, 2, 3, 4, 5, 5] }),
-    JSON.stringify({ numbers: [1, 2, 3, 4, 5, 6.5] }),
-    JSON.stringify({ numbers: ["1", 2, 3, 4, 5, 6] }),
-    JSON.stringify({ numbers: [true, 2, 3, 4, 5, 6] }),
-    JSON.stringify({ numbers: [0, 2, 3, 4, 5, 6] }),
-    JSON.stringify({ numbers: [46, 2, 3, 4, 5, 6] })
-  ]) {
-    const response = await postHistory(body);
-    assert.equal(response.status, 400, body);
-    assert.equal((await response.json()).success, false);
-  }
+test("legacy history endpoint rejects requests without reading bodies", async () => {
+  const request = new Request("http://localhost/api/v1/check-history", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({numbers: [1,2,3,4,5,6]})
+  });
+  const response = await checkHistory(request);
+  assert.equal(response.status, 410);
+  assert.equal(request.bodyUsed, false);
+  assert.equal((await response.json()).error.code, "LOCAL_CHECK_ONLY");
 });
 
-test("history check compares a valid past draw accurately", async () => {
+test("local comparison validates six distinct integers and retains historical matching", () => {
+  for (const invalid of [null, {}, [1,2,3,4,5,5], [1,2,3,4,5,6.5], ["1",2,3,4,5,6], [0,2,3,4,5,6], [46,2,3,4,5,6]]) {
+    assert.equal(isValidCheckNumbers(invalid), false);
+  }
+  const draw = { round:1, drawDate:"2030-01-01", numbers:[1,2,3,4,5,6], bonus:7 };
+  for (const [input, rank] of [
+    [[1,2,3,4,5,6],1], [[1,2,3,4,5,7],2], [[1,2,3,4,5,8],3], [[1,2,3,4,8,9],4], [[1,2,3,8,9,10],5], [[1,2,8,9,10,11],null]
+  ] as const) {
+    assert.equal(compareDraw([...input], draw).rank, rank);
+  }
   const historicalDraw = localDraws.at(-1)!;
-  const response = await postHistory(JSON.stringify({ numbers: historicalDraw.numbers }));
-  const payload = await response.json();
-  assert.equal(response.status, 200);
-  assert.equal(payload.success, true);
-  assert.equal(payload.data.matches.find((match: {round: number}) => match.round === historicalDraw.round)?.rank, 1);
+  assert.equal(compareHistory(historicalDraw.numbers, localDraws).find(match => match.round === historicalDraw.round)?.rank, 1);
+  const history = compareHistory([1,2,3,4,5,6], [draw, {...draw,round:2}]);
+  assert.deepEqual(history.map(item=>item.round), [2,1]);
 });
 
 test("archive freshness uses KST and leaves the weekly update window open", () => {

@@ -23,7 +23,7 @@ export function HomeDataSources({ nextRound, totalGenerated, computedAt }: {
         <article className="research-subpanel">
           <p className="research-caption">사이트 내부 집계</p>
           <h3>사이트 생성 기록</h3>
-          <p>사이트에서 생성된 세트의 집계입니다. 고유 이용자 수나 실제 복권 구매 내역은 아닙니다.</p>
+          <p>기존에 저장된 집계입니다. 신규 이용자 기록 수집 및 갱신은 중단되었습니다. 고유 이용자 수나 실제 복권 구매 내역은 아닙니다.</p>
           {totalGenerated !== null ? (
             <p className="text-sm text-slate-300">
               {nextRound !== null ? `${nextRound}회 대상 · ` : ""}{totalGenerated.toLocaleString("ko-KR")}세트
