@@ -20,3 +20,5 @@ import "./synthetic-research.test";
 import "./local-qr.test";
 
 import "./release-safety.test";
+
+import "./observability-policy.test";
