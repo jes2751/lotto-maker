@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { BrandMark } from "@/components/brand/brand-mark";
 import { HomeDataSources, HomeGuidesAndServices } from "@/components/home/information-sections";
 import { ResearchCharts } from "@/components/home/research-charts";
 import { computeResearchDistributions } from "@/lib/lotto/research-distributions";
@@ -29,10 +30,15 @@ export default async function HomePage() {
 
   return (
     <div className="research-home mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10">
-      <section className="research-intro">
-        <p className="research-kicker">DATA &amp; STATISTICS</p>
-        <h1>로또 데이터 연구소</h1>
-        <p>공식 추첨 기록과 확률을 데이터로 이해하는 공간입니다.</p>
+      <section className="research-intro research-brand-hero">
+        <div className="research-brand-hero-heading">
+          <div className="research-brand-hero-copy">
+            <p className="research-kicker">DATA &amp; STATISTICS</p>
+            <h1>로또 데이터 연구소</h1>
+            <p className="research-brand-hero-description">공식 추첨 기록과 확률을 데이터로 이해하는 공간입니다.</p>
+          </div>
+          <BrandMark className="research-brand-hero-mark" />
+        </div>
         <aside className="research-note mt-3" aria-label="통계 해석 원칙">
           <p className="font-semibold text-white">통계는 예측이 아닙니다.</p>
           <p className="mt-1">공정한 추첨에서 모든 6개 번호 조합의 1등 확률은 8,145,060분의 1로 동일합니다. 과거 기록이나 사이트 생성 빈도는 다음 추첨의 확률을 높이지 않습니다.</p>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BrandMark } from "@/components/brand/brand-mark";
 import { usePathname } from "next/navigation";
 
 const primaryNavigation = [
@@ -28,8 +29,11 @@ export function SiteHeader() {
       <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <Link href="/" className="research-brand">
-            <span>로또 데이터 연구소</span>
-            <span className="research-brand-subtitle">Lotto Maker Lab</span>
+            <BrandMark className="research-brand-mark" />
+            <span className="research-brand-wordmark">
+              <span>로또 데이터 연구소</span>
+              <span className="research-brand-subtitle">Lotto Maker Lab</span>
+            </span>
           </Link>
           <nav aria-label="주 메뉴" className="research-nav">
             {primaryNavigation.map((item) => (
