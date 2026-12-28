@@ -55,8 +55,9 @@ test("generated stats page renders public stats copy", async () => {
 
   assert.match(html, /사이트 생성 통계|Generated records/);
   assert.match(html, /집계 기준|Aggregation Scope/);
-  assert.match(html, /집계 출처|Source/);
-  assert.match(html, /생성 세트 수|Generated sets/);
+  assert.match(html, /집계 소스|Source/);
+  assert.match(html, /신규 생성 기록 수집 및 집계 갱신은 중단/);
+  assert.doesNotMatch(html, /생성 세트 수/);
   assert.doesNotMatch(html, /최근 공개 세트|최근 생성된 공개 세트|recent public cards/);
   assert.doesNotMatch(html, /예상 당첨금|위험 번호|안전 구역|스마트 vs 군중/);
 });
