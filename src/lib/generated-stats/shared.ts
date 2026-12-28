@@ -101,7 +101,6 @@ export interface GeneratedStatsViewModel {
     warningPercentage: number;
     dangerPercentage: number;
   };
-  recentRecords: StoredGeneratedRecord[];
 }
 
 export interface GeneratedStatsSnapshot {
@@ -112,7 +111,7 @@ export interface GeneratedStatsSnapshot {
 }
 
 export interface PublicGeneratedStatsSnapshot {
-  view: Omit<GeneratedStatsViewModel, "recentRecords">;
+  view: GeneratedStatsViewModel;
   source: GeneratedStatsSnapshot["source"];
   computedAt: string | null;
   sourceRecordCount: number;
@@ -374,8 +373,7 @@ export function buildGeneratedStatsSummary(
 
 export function buildGeneratedStatsViewModel(
   records: StoredGeneratedRecord[],
-  latestDraw: Draw | null,
-  recentRecords?: StoredGeneratedRecord[]
+  latestDraw: Draw | null
 ): GeneratedStatsViewModel {
   const summary = buildGeneratedStatsSummary(records, latestDraw);
 
@@ -389,7 +387,6 @@ export function buildGeneratedStatsViewModel(
     currentTopNumbers: summary.currentTopNumbers,
     currentBottomNumbers: summary.currentBottomNumbers,
     matchDistribution: summary.matchDistribution,
-    overlapDistribution: summary.overlapDistribution,
-    recentRecords: recentRecords ?? summary.currentRecords.slice(0, 4)
+    overlapDistribution: summary.overlapDistribution
   };
 }
