@@ -22,3 +22,5 @@ import "./local-qr.test";
 import "./release-safety.test";
 
 import "./observability-policy.test";
+
+import "./research-reports.test";

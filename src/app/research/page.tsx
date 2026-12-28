@@ -31,6 +31,13 @@ export default async function ResearchPage() {
         <aside className="research-note mt-3">모든 6개 번호 조합의 추첨 확률은 동일합니다. 이 자료는 구매 내역이나 당첨자 수가 아니며, 번호 선택·추천·예측에 사용하지 않습니다.</aside>
       </section>
       <section className="research-panel">
+        <div className="research-heading">
+          <div><p className="research-kicker">RESEARCH · REPORTS</p><h2>연구 리포트</h2></div>
+          <Link href="/research/reports" className="research-text-link">전체 리포트 →</Link>
+        </div>
+        <p className="research-caption mt-2">추첨 데이터와 확률 이론으로 검증한 연구 결과를 날짜별로 확인하세요.</p>
+      </section>
+      <section className="research-panel">
         <h2 className="text-xl font-semibold text-white">자료 출처 및 표본 규모</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <article className="research-chart-card">

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { drawRepository } from "@/lib/lotto";
+import { researchReports, reportPath } from "@/lib/research/reports";
 import { getSiteUrl } from "@/lib/site";
 
 interface StaticRoute {
@@ -15,6 +16,8 @@ const staticRoutes: StaticRoute[] = [
   { path: "/check", changeFrequency: "daily", priority: 0.9 },
   { path: "/draws", changeFrequency: "daily", priority: 0.85 },
   { path: "/stats", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/research", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/research/reports", changeFrequency: "weekly", priority: 0.7 },
   { path: "/generated-stats", changeFrequency: "daily", priority: 0.75 },
   { path: "/about", changeFrequency: "monthly", priority: 0.45 },
   { path: "/guides", changeFrequency: "monthly", priority: 0.5 },
@@ -61,5 +64,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6
   }));
 
-  return [...staticEntries, ...drawEntries, ...numberEntries];
+  const reportEntries: MetadataRoute.Sitemap = researchReports.map(report => ({
+    url: `${siteUrl}${reportPath(report.slug)}`,
+    lastModified: report.publicationDate,
+    changeFrequency: "monthly",
+    priority: 0.6
+  }));
+
+  return [...staticEntries, ...reportEntries, ...drawEntries, ...numberEntries];
 }

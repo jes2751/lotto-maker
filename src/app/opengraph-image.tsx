@@ -58,7 +58,7 @@ export default async function OgImage() {
 
         {/* Subtext */}
         <p style={{ fontSize: "18px", color: "#94a3b8", marginBottom: "40px", marginTop: "8px" }}>
-          과거 당첨 데이터 기반 추천 · 통계 · 번호 생성
+          공식 추첨 기록 · 확률 · 통계
         </p>
 
         {/* Draw info */}

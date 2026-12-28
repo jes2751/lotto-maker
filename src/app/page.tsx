@@ -7,15 +7,15 @@ import { computeResearchDistributions } from "@/lib/lotto/research-distributions
 import { NumberBall } from "@/components/lotto/number-ball";
 import { drawRepository } from "@/lib/lotto";
 import { getGeneratedRoundStats } from "@/lib/firebase/admin";
-import { createPageMetadata } from "@/lib/site";
+import { createPageMetadata, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = createPageMetadata({
   locale: "ko",
   path: "/",
-  titleKo: "로또 데이터 연구소 | 공식 추첨 기록 및 통계",
+  titleKo: "공식 추첨 기록 및 로또 통계",
   titleEn: "Lottery Data Lab — draw records and statistics",
-  descriptionKo: "공식 추첨 기록과 사이트 생성 기록을 구분하고 로또의 확률과 통계적 특성을 설명합니다.",
-  descriptionEn: "A reference for historical draw records, probability and descriptive statistics."
+  descriptionKo: siteConfig.descriptionKo,
+  descriptionEn: siteConfig.descriptionEn
 });
 
 export default async function HomePage() {
