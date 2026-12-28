@@ -3,7 +3,9 @@
   "main": ".open-next/worker.js",
   "name": "lotto-maker",
   "compatibility_date": "2025-12-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "vars": {
     "NEXT_PUBLIC_ADSENSE_CLIENT_ID": "ca-pub-6506537379678422"
   },
@@ -12,6 +14,22 @@
     "binding": "ASSETS"
   },
   "observability": {
-    "enabled": true
-  }
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": false,
+      "persist": true,
+      "destinations": []
+    },
+    "traces": {
+      "enabled": false,
+      "destinations": []
+    },
+    "issues": {
+      "enabled": true
+    }
+  },
+  "previews": {}
 }

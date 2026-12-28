@@ -15,6 +15,7 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
   ({ id, set, targetRound }, ref) => {
     return (
       <div
+        aria-hidden="true"
         id={id}
         ref={ref}
         className="fixed left-[-9999px] top-0 flex w-[560px] flex-col overflow-hidden rounded-[2rem] border border-white/10 p-10 shadow-2xl"
@@ -32,17 +33,17 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(
             <span className="mt-2 block text-[1.55rem] font-bold tracking-tight text-white">Lotto Maker Lab</span>
           </div>
           <span className="rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">
-            {targetRound ? `${targetRound}회 대상` : "추천 번호"}
+            {targetRound ? `${targetRound}회 대상` : "생성 번호"}
           </span>
         </div>
 
         <div className="relative z-10 mb-2 mt-12">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#ffb020]">{set.strategy} strategy</p>
           <h2 className="mt-3 text-4xl font-bold tracking-tight text-slate-50">
-            {targetRound ? `${targetRound}회 컨트롤룸 픽` : "컨트롤룸 추천 조합"}
+            {targetRound ? `${targetRound}회 생성 번호` : "생성 번호"}
           </h2>
           <p className="mt-4 max-w-[92%] text-base leading-relaxed text-slate-300">
-            {set.reason || "과거 당첨 데이터 기반 추천과 패턴 흐름을 반영한 참고용 번호 조합입니다."}
+            모든 6개 번호 조합의 1등 당첨 확률은 동일합니다.
           </p>
         </div>
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { GeneratedStatsDashboard } from "@/components/generated-stats/generated-stats-dashboard";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getGeneratedStatsSnapshot } from "@/lib/generated-stats/server";
-import { buildGeneratedStatsViewModel, type GeneratedStatsSnapshot } from "@/lib/generated-stats/shared";
+import { buildGeneratedStatsViewModel, toPublicGeneratedStatsSnapshot, type GeneratedStatsSnapshot } from "@/lib/generated-stats/shared";
 import { drawRepository } from "@/lib/lotto";
 import { getRequestPreferences } from "@/lib/server-preferences";
 import { createPageMetadata, getSiteUrl, siteConfig } from "@/lib/site";
@@ -13,12 +13,12 @@ export const dynamic = "force-dynamic";
 
 const content = {
   ko: {
-    eyebrow: "군중 레이더",
-    title: "사람들이 몰리는 위험 구역을 실시간으로 추적합니다",
+    eyebrow: "사이트 생성 통계",
+    title: "사이트에 기록된 생성 세트의 분포",
     description:
-      "현재 회차의 전체 생성 기록을 분석해, 많은 사람들이 중복으로 선택하는 위험 번호와 전략 비율을 실시간으로 확인합니다. 번호가 겹칠수록 기댓값(EV)은 하락합니다.",
+      "기존에 저장된 집계 자료만 표시합니다. 신규 생성 기록 수집 및 집계 갱신은 중단되었습니다. 실제 구매 내역이나 고유 이용자 수가 아니며, 다음 추첨 확률과 당첨금을 예측할 수 없습니다.",
     links: [
-      { href: "/generate", label: "안전한 번호 생성하기", primary: true },
+      { href: "/generate", label: "생성기 보기", primary: true },
       { href: "/stats", label: "공식 통계 보기" }
     ],
     compareCards: [
@@ -29,21 +29,21 @@ const content = {
         body: "장기 통계와 회차별 결과를 먼저 보고 군중 흐름과 비교할 수 있습니다."
       },
       {
-        href: "/generate",
-        kicker: "생성",
-        title: "번호를 만든 뒤 사람들 선택과 비교하기",
-        body: "지금 세트를 만든 뒤 같은 회차의 전체 선택 흐름과 바로 비교할 수 있습니다."
+        href: "/research",
+        kicker: "연구 안내",
+        title: "기존 자료의 의미 확인하기",
+        body: "기존 집계는 과거에 저장된 자료이며 현재 이용자 선택을 나타내지 않습니다."
       }
     ],
-    pills: ["이번 회차 전체", "전략 점유율", "번호 집중도"]
+    pills: ["기존 집계", "전략 점유율", "번호 집중도"]
   },
   en: {
-    eyebrow: "Crowd Radar",
-    title: "Track the danger zones where the crowd is gathering",
+    eyebrow: "Generated records",
+    title: "Distribution of recorded generated sets",
     description:
-      "We analyze the full current-round generation flow to spot dangerous, over-selected numbers. The more people pick the same numbers, the lower your expected value (EV).",
+      "This archive shows existing aggregates only; new collection and updates are paused. Existing statistics describe sets previously generated on this site, not ticket sales or unique users. They do not predict winning odds or prizes.",
     links: [
-      { href: "/generate", label: "Generate safe numbers", primary: true },
+      { href: "/generate", label: "View generator", primary: true },
       { href: "/stats", label: "Open stats" }
     ],
     compareCards: [
@@ -54,13 +54,13 @@ const content = {
         body: "Check long-term and round-level draw results before comparing crowd behavior."
       },
       {
-        href: "/generate",
-        kicker: "Generate",
-        title: "Create a set and compare it with the crowd",
-        body: "Generate a new set, then compare it against the full current-round public flow."
+        href: "/research",
+        kicker: "Research",
+        title: "Understand archived statistics",
+        body: "Existing aggregates do not reflect current user selections."
       }
     ],
-    pills: ["full current round", "strategy share", "number concentration"]
+    pills: ["archived aggregate", "strategy share", "number concentration"]
   }
 } as const;
 
@@ -70,12 +70,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return createPageMetadata({
     locale,
     path: "/generated-stats",
-    titleKo: "군중 레이더 - 유저 통계",
-    titleEn: "Crowd Radar - Generated Stats",
+    titleKo: "사이트 생성 통계",
+    titleEn: "Generated records - Generated Stats",
     descriptionKo:
-      "유저들이 가장 많이 선택한 번호(위험 구역)와 기댓값 하락을 실시간으로 확인하고, 군중을 피하는 안전한 전략을 세워보세요.",
+      "사이트에서 생성된 세트의 번호별 포함 횟수, 생성 방식 분포와 집계 기준을 확인합니다.",
     descriptionEn:
-      "Track the most over-selected numbers in real-time, see expected value drops, and build safer, crowd-avoiding strategies."
+      "View observed inclusion frequencies, generation methods, and aggregation scope for sets recorded on this site."
   });
 }
 
@@ -95,7 +95,7 @@ export default async function GeneratedStatsPage() {
     latestDraw = await drawRepository.getLatest();
     snapshot = await getGeneratedStatsSnapshot(latestDraw);
   } catch (error) {
-    console.error("[generated-stats] failed to load snapshot", error);
+    console.error("[generated-stats] failed to load snapshot");
   }
 
   return (
@@ -122,7 +122,7 @@ export default async function GeneratedStatsPage() {
           <p className="body-large mt-5 max-w-3xl text-slate-300">{copy.description}</p>
           {snapshot.source === "empty" ? (
             <p className="mt-4 rounded-2xl border border-amber-400/20 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
-              집계 데이터를 불러오지 못해 임시 빈 상태를 보여줍니다. 새로고침해도 같으면 서버 집계 또는 Firestore 연결을 확인해야 합니다.
+              집계 데이터를 불러오지 못했습니다. 빈 화면은 실제 생성 기록이 없다는 의미가 아닙니다.
             </p>
           ) : null}
           <div className="mt-5 flex flex-wrap gap-2 md:mt-6 md:gap-2.5">
@@ -188,15 +188,15 @@ export default async function GeneratedStatsPage() {
               <span className="signal-row-dot" />
               <span>
                 {locale === "ko"
-                  ? "사람들 선택은 현재 회차 전체 생성 기록을 기준으로 계산되고, 최근 공개 세트만 별도로 보여줍니다."
-                  : "The crowd board is computed from the full current-round record set, with recent public cards shown separately."}
+                  ? "기존 집계의 회차 및 계산 시각을 확인하세요. 신규 개인 기록은 수집하지 않습니다."
+                  : "Refer to the archived round and calculation timestamp."}
               </span>
             </div>
           </div>
         </div>
       </section>
 
-      <GeneratedStatsDashboard snapshot={snapshot} />
+      {snapshot.source !== "empty" && <GeneratedStatsDashboard snapshot={toPublicGeneratedStatsSnapshot(snapshot)} />}
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ShareCard } from "@/components/lotto/share-card";
 
 import { NumberSet } from "@/components/lotto/number-set";
-import { createRequestId, getAnonymousId } from "@/lib/generated-stats/client";
+import { StaticGenerationService } from "@/lib/lotto/generation";
 import type {
   GeneratedSet,
   GenerationFilters,
@@ -29,48 +29,48 @@ const strategies: Array<{
 }> = [
   {
     value: "mixed",
-    label: "혼합 추천",
+    label: "혼합 방식",
     tone: "빠른 기본값",
     flavor: "START",
-    cue: "처음 한 번 눌러보기 좋은 균형형",
-    description: "전체 빈도와 최근 흐름을 함께 참고해 균형 있게 번호를 만듭니다."
+    cue: "공식 자료 확인 필요",
+    description: "기초 자료 검증이 완료될 때까지 이 방식은 제공하지 않습니다."
 ,
     accent: "border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.06)_0%,rgba(15,23,42,0.92)_100%)]",
     selectedAccent: "border-accent bg-[linear-gradient(180deg,rgba(255,143,0,0.22)_0%,rgba(255,143,0,0.06)_100%)] shadow-[0_18px_38px_rgba(255,143,0,0.12)]",
-    signal: ["바로 시작", "균형형", "기본 추천"]
+    signal: ["검토 중"]
   },
   {
     value: "frequency",
-    label: "빈도 추천",
+    label: "빈도 방식",
     tone: "통계 몰입형",
     flavor: "DATA",
-    cue: "자주 나온 흐름을 더 세게 반영",
-    description: "과거 당첨 데이터에서 자주 나온 번호 흐름을 더 강하게 반영합니다.",
+    cue: "공식 자료 확인 필요",
+    description: "기초 자료 검증이 완료될 때까지 이 방식은 제공하지 않습니다.",
     accent: "border-teal/20 bg-[linear-gradient(180deg,rgba(45,212,191,0.10)_0%,rgba(15,23,42,0.92)_100%)]",
     selectedAccent: "border-teal bg-[linear-gradient(180deg,rgba(45,212,191,0.22)_0%,rgba(45,212,191,0.05)_100%)] shadow-[0_18px_38px_rgba(45,212,191,0.12)]",
-    signal: ["공식 기준", "자주 나온 번호", "통계 우선"]
+    signal: ["검토 중"]
   },
   {
     value: "random",
-    label: "랜덤 추천",
+    label: "랜덤 방식",
     tone: "가볍게 시작",
     flavor: "QUICK",
-    cue: "생각 없이 눌러도 되는 즉시형",
+    cue: "무작위 추출",
     description: "1부터 45까지 중복 없이 무작위로 번호를 생성합니다.",
     accent: "border-sky-400/20 bg-[linear-gradient(180deg,rgba(56,189,248,0.10)_0%,rgba(15,23,42,0.92)_100%)]",
     selectedAccent: "border-sky-400 bg-[linear-gradient(180deg,rgba(56,189,248,0.22)_0%,rgba(56,189,248,0.05)_100%)] shadow-[0_18px_38px_rgba(56,189,248,0.12)]",
-    signal: ["즉시 생성", "생각 없이", "빠른 스타트"]
+    signal: ["즉시 생성", "무작위", "빠른 스타트"]
   },
   {
     value: "filter",
-    label: "필터 추천",
+    label: "필터 방식",
     tone: "직접 설계",
     flavor: "CRAFT",
     cue: "조건을 걸고 맞춤형으로 조정",
     description: "고정수, 제외수, 홀짝, 합계, 연속번호 조건을 넣어 맞춤형으로 생성합니다.",
     accent: "border-fuchsia-400/20 bg-[linear-gradient(180deg,rgba(217,70,239,0.10)_0%,rgba(15,23,42,0.92)_100%)]",
     selectedAccent: "border-fuchsia-400 bg-[linear-gradient(180deg,rgba(217,70,239,0.22)_0%,rgba(217,70,239,0.05)_100%)] shadow-[0_18px_38px_rgba(217,70,239,0.12)]",
-    signal: ["조건 직접 설정", "덜 겹치게 설계", "맞춤형"]
+    signal: ["조건 직접 설정", "입력 조건 적용", "맞춤형"]
   }
 ];
 
@@ -81,7 +81,7 @@ const oddEvenOptions: Array<{ value: OddEvenFilter; label: string }> = [
   { value: "even-heavy", label: "짝수 비중 높게" }
 ];
 
-type RecordStatus = "idle" | "recording" | "recorded" | "failed";
+const localGenerationService = new StaticGenerationService([]);
 
 interface GeneratorPanelProps {
   targetRound?: number | null;
@@ -128,12 +128,8 @@ function persistSavedSets(nextSavedSets: GeneratedSet[]) {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextSavedSets));
 }
 
-function buildStatsHref(value: number) {
-  return `/stats/numbers/${value}`;
-}
-
 export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
-  const [strategy, setStrategy] = useState<GenerationStrategy>("mixed");
+  const [strategy, setStrategy] = useState<GenerationStrategy>("random");
   const [count, setCount] = useState(5);
   const [fixedNumbersInput, setFixedNumbersInput] = useState("");
   const [excludedNumbersInput, setExcludedNumbersInput] = useState("");
@@ -147,7 +143,6 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
   const [error, setError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
-  const [recordStatus, setRecordStatus] = useState<RecordStatus>("idle");
 
   const fixedNumbers = useMemo(() => parseNumberInput(fixedNumbersInput), [fixedNumbersInput]);
   const excludedNumbers = useMemo(() => parseNumberInput(excludedNumbersInput), [excludedNumbersInput]);
@@ -199,42 +194,17 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
   async function generate() {
     setLoading(true);
     setError(null);
-    setRecordStatus("idle");
-    const anonymousId = getAnonymousId();
-    const requestId = createRequestId();
-
     try {
-      const response = await fetch("/api/v1/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          request_id: requestId,
-          strategy,
-          count,
-          anonymous_id: anonymousId,
-          filters: {
-            fixed_numbers: filters.fixedNumbers,
-            excluded_numbers: filters.excludedNumbers,
-            odd_even: filters.oddEven,
-            sum_min: filters.sumMin,
-            sum_max: filters.sumMax,
-            allow_consecutive: filters.allowConsecutive
-          }
-        })
-      });
-
-      const payload = await response.json();
-
-      if (!response.ok || !payload.success) {
-        throw new Error(payload.error?.message ?? "번호 생성에 실패했습니다.");
-      }
-
-      const nextSets = payload.data.sets as GeneratedSet[];
-      const recordedByApi = payload.data.statsRecorded === true;
+      if (strategy !== "random" && strategy !== "filter") throw new Error("이 방식은 현재 제공하지 않습니다.");
+      if (!Number.isInteger(count) || count < 1 || count > 5) throw new Error("세트 수는 1~5개입니다.");
+      if (fixedNumbers.length > 5 || excludedNumbers.length > 35 || fixedNumbers.some(n => excludedNumbers.includes(n))) throw new Error("고정수와 제외수 조건을 확인해 주세요.");
+      if (filters.sumMin !== null && filters.sumMax !== null && Number(filters.sumMin) > Number(filters.sumMax)) throw new Error("합계 조건을 확인해 주세요.");
+      const nextSets = (await localGenerationService.generate({ strategy, count, filters })).map(set =>
+        strategy === "filter" ? { ...set, reason: "입력한 필터 조건으로 만든 참고용 조합입니다. 과거 기록은 사용하지 않습니다." } : set
+      );
       setSets(nextSets);
       setCopiedId(null);
       setSavedId(null);
-      setRecordStatus(recordedByApi ? "recorded" : "failed");
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : "번호 생성에 실패했습니다.");
     } finally {
@@ -281,7 +251,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">전략 무대</p>
-            <h2 className="mt-3 text-2xl font-semibold text-white">오늘 어떤 방식으로 뽑을지 먼저 고르세요</h2>
+            <h2 className="mt-3 text-2xl font-semibold text-white">생성 방식 선택</h2>
           </div>
           <div className="rounded-full border border-white/10 px-4 py-2 text-sm text-slate-300">
             보너스 번호는 항상 포함됩니다.
@@ -293,7 +263,9 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
             <button
               key={item.value}
               type="button"
+              disabled={item.value === "mixed" || item.value === "frequency"}
               onClick={() => setStrategy(item.value)}
+              aria-pressed={strategy === item.value}
               className={[
                 "group rounded-[24px] border px-5 py-5 text-left transition duration-300",
                 strategy === item.value
@@ -319,7 +291,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
                       : "border border-white/10 bg-white/5 text-slate-400 group-hover:bg-white/10 group-hover:text-white"
                   ].join(" ")}
                 >
-                  {strategy === item.value ? "선택됨" : "선택하기"}
+                  {item.value === "mixed" || item.value === "frequency" ? "검토 중" : strategy === item.value ? "선택됨" : "선택하기"}
                 </span>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -347,8 +319,8 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
               <h3 className="mt-3 text-2xl font-semibold text-white">이번 회차 기준으로 바로 생성합니다</h3>
               <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-400">
                 {strategy === "filter"
-                  ? "조건을 다듬은 뒤 생성하고, 결과는 통계와 저장으로 바로 이어집니다."
-                  : "지금 전략으로 바로 생성하고, 나온 결과를 공식 흐름과 유저 흐름으로 이어 봅니다."}
+                  ? "입력 조건은 기기에서 처리하며 서버에 전송하지 않습니다."
+                  : "생성 결과는 기기에서만 처리합니다."}
               </p>
             </div>
             <span className="status-badge whitespace-nowrap">Ready</span>
@@ -366,7 +338,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
                     </div>
                     <div className="kpi-cell">
                       <p className="text-sm text-slate-400">저장 방식</p>
-                      <p className="mt-2 text-2xl font-semibold text-white">익명 반영</p>
+                      <p className="mt-2 text-2xl font-semibold text-white">기기 내 저장</p>
                     </div>
                   </div>
                 </div>
@@ -421,7 +393,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-2xl border border-white/8 bg-white/[0.03] px-4 py-3">
                     <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                      추천 포인트
+                      생성 방식
                     </p>
                     <p className="mt-2 text-sm text-slate-200">
                       {selectedStrategy?.signal?.[0] ?? "바로 생성"}
@@ -534,8 +506,8 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
               <span className="signal-row-dot" />
               <span>
                 {targetRound
-                  ? `${targetRound}회 대상 번호로 기록되며, 생성 결과는 공개 생성 통계에도 익명으로 반영됩니다.`
-                  : "다음 회차 기준을 계산한 뒤 생성 결과를 기록합니다."}
+                  ? `${targetRound}회 기준이며 신규 생성 기록을 서버에 보관하지 않습니다.`
+                  : "신규 생성 결과를 서버에 보관하지 않습니다."}
               </span>
             </div>
 
@@ -556,9 +528,9 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
           <p className="eyebrow">생성 결과</p>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="mt-3 text-2xl font-semibold text-white">지금 생성된 추천 번호</h2>
+              <h2 className="mt-3 text-2xl font-semibold text-white">생성된 번호</h2>
               <p className="mt-2 text-sm text-slate-400">
-                생성한 번호는 번호 통계와 연결되고, 공개 생성 통계에도 익명으로 반영됩니다.
+                생성 결과는 이 기기에서만 처리되며 공개 집계에 추가하지 않습니다.
               </p>
             </div>
             <span className="rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.22em] text-slate-400">
@@ -568,20 +540,12 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
 
           {targetRound ? (
             <div className="mt-4 rounded-[22px] border border-white/10 bg-white/5 px-5 py-4 text-sm text-slate-300">
-              현재 생성 결과는 <strong>{targetRound}회</strong> 대상 번호로 기록됩니다.
-            </div>
-          ) : null}
-
-          {recordStatus !== "idle" ? (
-            <div className="mt-4 rounded-[22px] border border-white/10 bg-white/5 px-5 py-4 text-sm text-slate-300">
-              {recordStatus === "recording" && "생성 통계에 반영 중입니다."}
-              {recordStatus === "recorded" && "생성 통계에 반영됐습니다."}
-              {recordStatus === "failed" && "번호는 생성됐지만 생성 통계 기록에는 실패했습니다."}
+              현재 생성 결과는 <strong>{targetRound}회</strong> 기준으로 표시됩니다.
             </div>
           ) : null}
 
           {error ? (
-            <div className="mt-6 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-4 text-sm text-rose-200">
+            <div role="alert" className="mt-6 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-4 text-sm text-rose-200">
               {error}
             </div>
           ) : null}
@@ -594,50 +558,20 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
                   <span className="rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.22em] text-teal">
                     {set.strategy}
                   </span>
-                  {set.overlapLevel === "danger" && (
-                    <span className="rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs uppercase tracking-[0.22em] text-rose-400">
-                      위험 (군중 중복)
-                    </span>
-                  )}
-                  {set.overlapLevel === "warning" && (
-                    <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs uppercase tracking-[0.22em] text-amber-400">
-                      주의 (일부 중복)
-                    </span>
-                  )}
-                  {set.overlapLevel === "safe" && (
-                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs uppercase tracking-[0.22em] text-emerald-400">
-                      안전 (독식 유리)
-                    </span>
-                  )}
                   <div className="flex items-center gap-3">
                     <span className="text-xs text-slate-500">{new Date(set.generatedAt).toLocaleString("ko-KR")}</span>
                   </div>
                 </div>
                 <div className="mt-4">
-                  <NumberSet numbers={set.numbers} bonus={set.bonus} hrefBuilder={buildStatsHref} />
+                  <NumberSet numbers={set.numbers} bonus={set.bonus} />
                 </div>
-                <p className="mt-4 text-sm leading-7 text-slate-400">{set.reason}</p>
-                {set.overlapLevel === "danger" && (
-                  <div className="mt-3 rounded-xl border border-rose-500/20 bg-rose-500/5 px-4 py-3 text-sm text-rose-200">
-                    이 조합은 이번 주 유저들이 가장 많이 뽑은 번호가 다수 포함되어 있습니다. 독식 확률이 낮아 재생성을 권장합니다.
-                  </div>
-                )}
-                {set.overlapLevel === "warning" && (
-                  <div className="mt-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-sm text-amber-200">
-                    유행하는 번호가 일부 포함되어 있습니다. 당첨 시 기댓값이 다소 낮아질 수 있습니다.
-                  </div>
-                )}
-                {set.overlapLevel === "safe" && (
-                  <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-200">
-                    군중 중복도가 낮습니다. 남들이 안 뽑은 번호 위주라 당첨 시 기댓값이 유리합니다.
-                  </div>
-                )}
+                <p className="mt-4 text-sm leading-7 text-slate-400">이 조합의 당첨 확률은 다른 조합과 동일합니다.</p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <Link
-                    href={`/stats/numbers/${set.numbers[0]}`}
+                    href="/stats" prefetch={false}
                     className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
                   >
-                    번호 통계 보기
+                    공식 통계 보기
                   </Link>
                   <button
                     type="button"
@@ -692,7 +626,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
                   </div>
                 </div>
                 <div className="mt-4">
-                  <NumberSet numbers={set.numbers} bonus={set.bonus} hrefBuilder={buildStatsHref} />
+                  <NumberSet numbers={set.numbers} bonus={set.bonus} />
                 </div>
                 <p className="mt-4 text-xs text-slate-500">{new Date(set.generatedAt).toLocaleString("ko-KR")}</p>
               </article>

@@ -51,7 +51,7 @@ export async function POST(request: Request) {
         success: false,
         error: {
           code: "DRAW_SYNC_FAILED",
-          message: error instanceof Error ? error.message : "Unexpected sync error."
+          message: "Unexpected sync error."
         }
       },
       { status: 500 }
