@@ -317,7 +317,6 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
             <div>
               <p className="eyebrow text-[0.72rem]">생성 기준</p>
               <h3 className="mt-3 text-2xl font-semibold text-white">이번 회차 기준으로 바로 생성합니다</h3>
-
             </div>
             <span className="status-badge whitespace-nowrap">Ready</span>
           </div>
@@ -491,9 +490,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-            <p className="text-sm leading-relaxed text-slate-400 lg:flex-1">생성 결과는 서버에 저장되지 않습니다.</p>
-
+          <div className="flex flex-col gap-2 lg:items-end">
             <button
               type="button"
               onClick={() => void generate()}
@@ -502,6 +499,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
             >
               {loading ? "번호 생성 중..." : "번호 생성하기"}
             </button>
+            <p className="text-sm leading-relaxed text-slate-400">생성 결과는 서버에 저장되지 않습니다.</p>
           </div>
         </div>
       </section>
@@ -512,7 +510,6 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="mt-3 text-2xl font-semibold text-white">생성된 번호</h2>
-
             </div>
             <span className="rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.22em] text-slate-400">
               {sets.length} set
