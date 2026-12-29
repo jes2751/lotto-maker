@@ -45,6 +45,11 @@ test("generate page renders generator overview", async () => {
 
   assert.match(html, /Playboard Mode/);
   assert.match(html, /generator-panel/);
+  assert.match(html, /대상 회차/);
+  assert.equal((html.match(/생성 결과는 서버에 저장되지 않습니다\./g) ?? []).length, 1);
+  assert.match(html, /생성 결과는 서버에 저장되지 않습니다\.<\/p>[\s\S]*?번호 생성하기/);
+  assert.match(html, /저장 버튼으로 이 기기에 최대 8세트를 보관할 수 있습니다/);
+  assert.doesNotMatch(html, /저장 방식|기기 내 저장|기기 내 처리 · 신규 생성 기록 수집 중단|신규 생성 결과를 서버에 보관하지 않습니다|생성 결과는 이 기기에서만 처리되며 공개 집계에 추가하지 않습니다/);
   assert.match(html, /혼합 방식|필터 방식/);
   assert.match(html, /모든 6개 번호 조합의 1등 당첨 확률은 동일합니다/);
   assert.doesNotMatch(html, /독식 유리|재생성을 권장/);

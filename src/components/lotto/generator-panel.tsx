@@ -317,11 +317,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
             <div>
               <p className="eyebrow text-[0.72rem]">생성 기준</p>
               <h3 className="mt-3 text-2xl font-semibold text-white">이번 회차 기준으로 바로 생성합니다</h3>
-              <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-400">
-                {strategy === "filter"
-                  ? "입력 조건은 기기에서 처리하며 서버에 전송하지 않습니다."
-                  : "생성 결과는 기기에서만 처리합니다."}
-              </p>
+
             </div>
             <span className="status-badge whitespace-nowrap">Ready</span>
           </div>
@@ -331,15 +327,9 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
               <div className="space-y-5 text-sm text-slate-300">
                 <div>
                   <span className="eyebrow text-[0.72rem]">기준</span>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <div className="kpi-cell">
-                      <p className="text-sm text-slate-400">대상 회차</p>
-                      <p className="mt-2 text-2xl font-semibold text-white">{targetRound ? `${targetRound}회` : "준비 중"}</p>
-                    </div>
-                    <div className="kpi-cell">
-                      <p className="text-sm text-slate-400">저장 방식</p>
-                      <p className="mt-2 text-2xl font-semibold text-white">기기 내 저장</p>
-                    </div>
+                  <div className="kpi-cell mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm text-slate-400">대상 회차</p>
+                    <p className="text-xl font-semibold text-white tabular-nums">{targetRound ? `${targetRound}회` : "준비 중"}</p>
                   </div>
                 </div>
 
@@ -501,15 +491,8 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="signal-row lg:flex-1">
-              <span className="signal-row-dot" />
-              <span>
-                {targetRound
-                  ? `${targetRound}회 기준이며 신규 생성 기록을 서버에 보관하지 않습니다.`
-                  : "신규 생성 결과를 서버에 보관하지 않습니다."}
-              </span>
-            </div>
+          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+            <p className="text-sm leading-relaxed text-slate-400 lg:flex-1">생성 결과는 서버에 저장되지 않습니다.</p>
 
             <button
               type="button"
@@ -529,9 +512,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="mt-3 text-2xl font-semibold text-white">생성된 번호</h2>
-              <p className="mt-2 text-sm text-slate-400">
-                생성 결과는 이 기기에서만 처리되며 공개 집계에 추가하지 않습니다.
-              </p>
+
             </div>
             <span className="rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.22em] text-slate-400">
               {sets.length} set
@@ -605,7 +586,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
         <section className="panel">
           <p className="eyebrow">임시 저장</p>
           <h2 className="mt-3 text-2xl font-semibold text-white">다시 보고 싶은 번호</h2>
-          <p className="mt-2 text-sm text-slate-400">최근 저장한 번호를 최대 8세트까지 유지합니다.</p>
+          <p className="mt-2 text-sm text-slate-400">저장 버튼으로 이 기기에 최대 8세트를 보관할 수 있습니다.</p>
 
           <div className="mt-6 space-y-4">
             {savedSets.map((set) => (
