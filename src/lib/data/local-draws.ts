@@ -37,7 +37,7 @@ export const localDraws: Draw[] = [
   { id: 1223, round: 1223, drawDate: "2026-05-09", numbers: [16, 18, 20, 32, 33, 39], bonus: 26, totalPrize: 122621163000, firstPrize: 1857554133, winnerCount: 16 },
   { id: 1222, round: 1222, drawDate: "2026-05-02", numbers: [4, 11, 17, 22, 32, 41], bonus: 34, totalPrize: 124243558000, firstPrize: 1202986844, winnerCount: 24 },
   { id: 1221, round: 1221, drawDate: "2026-04-25", numbers: [6, 13, 18, 28, 30, 36], bonus: 9, totalPrize: 122979623000, firstPrize: 1830801165, winnerCount: 16 },
-  { id: 1220, round: 1220, drawDate: "2026-04-18", numbers: [2, 22, 25, 28, 34, 43], bonus: 16, totalPrize: 29603198254, firstPrize: 2114514161, winnerCount: 14 },
+  { id: 1220, round: 1220, drawDate: "2026-04-18", numbers: [2, 22, 25, 28, 34, 43], bonus: 16, totalPrize: 121958822000, firstPrize: 2114514161, winnerCount: 14 },
   { id: 1219, round: 1219, drawDate: "2026-04-11", numbers: [1, 2, 15, 28, 39, 45], bonus: 31, totalPrize: 120945801000, firstPrize: 2508354782, winnerCount: 12 },
   { id: 1218, round: 1218, drawDate: "2026-04-04", numbers: [3, 28, 31, 32, 42, 45], bonus: 25, totalPrize: 123335928000, firstPrize: 1714482042, winnerCount: 18 },
   { id: 1217, round: 1217, drawDate: "2026-03-28", numbers: [8, 10, 15, 20, 29, 31], bonus: 41, totalPrize: 125155256000, firstPrize: 2179738018, winnerCount: 14 },
