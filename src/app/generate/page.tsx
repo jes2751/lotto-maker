@@ -35,7 +35,7 @@ export default async function GeneratePage() {
       </div>
 
       <details className="rounded-2xl border border-white/10 p-4">
-        <summary className="flex min-h-[44px] cursor-pointer items-center text-base font-semibold text-white">생성기 이용 가이드 · 혼합·빈도 방식 검토 중</summary>
+        <summary className="flex min-h-[44px] cursor-pointer items-center text-base font-semibold text-white">생성기 이용 가이드</summary>
         <div className="mt-4 grid gap-6 text-sm leading-7 text-slate-300 md:grid-cols-2">
           <div>
             <h3 className="font-semibold text-white">로또 번호 생성의 통계적 의미</h3>
