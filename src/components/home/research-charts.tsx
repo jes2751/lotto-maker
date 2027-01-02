@@ -43,7 +43,7 @@ function GroupedBars({ rows, axis }: { rows: DistributionCategory[]; axis: strin
             <span>{row.label}</span>
             <div className="research-bar-track">
               {row.observedPercent !== null && <i className="observed-bar" style={{ width: `${row.observedPercent/limit*100}%` }} />}
-              <i className="theory-bar" style={{ width: `${row.theoreticalPercent/limit*100}%` }} />
+              {row.theoreticalPercent > 0 && <i className="theory-bar" style={{ width: `${row.theoreticalPercent/limit*100}%` }} />}
             </div>
             <span className="research-bar-value"><span>{row.observedPercent === null ? "–" : row.observedPercent.toFixed(1)}</span><span>{row.theoreticalPercent.toFixed(1)}</span></span>
           </div>
@@ -68,7 +68,7 @@ function DistributionPlot({ rows }: { rows: DistributionCategory[] }) {
         const observedH = (row.observedPercent ?? 0)/limit*h, theoryH = row.theoreticalPercent/limit*h, xx=x+i*step;
         return <g key={row.label}>
           {row.observedPercent !== null && <rect x={xx+3} y={y-observedH} width="12" height={observedH} fill="var(--lab-observed, #41c9c0)" rx="1" />}
-          <rect x={xx+17} y={y-theoryH} width="12" height={theoryH} fill="url(#lab-theory-hatch)" stroke="var(--lab-theory, #94a3b8)" strokeWidth=".5" rx="1" />
+          {row.theoreticalPercent > 0 && <rect x={xx+17} y={y-theoryH} width="12" height={theoryH} fill="url(#lab-theory-hatch)" rx="1" />}
           <text x={xx+16} y="140" fontSize="10" fill="var(--lab-text-soft, #c6d3e2)" textAnchor="middle">{row.label.split("–")[0]}–</text>
           <text x={xx+16} y="151" fontSize="10" fill="var(--lab-text-soft, #c6d3e2)" textAnchor="middle">{row.label.split("–")[1]}</text>
         </g>;
@@ -116,7 +116,8 @@ export function ResearchCharts({ data }: { data: ResearchDistribution }) {
             <div><span>관측 평균</span><strong>{data.observedMean === null ? "–" : data.observedMean.toFixed(1)}</strong></div>
             <div><span>이론 평균</span><strong>{data.theoreticalMean}</strong></div>
           </div>
-          <DistributionPlot rows={data.sums} />
+          <div className="lab-desktop-plot"><DistributionPlot rows={data.sums} /></div>
+          <div className="lab-mobile-plot"><GroupedBars rows={data.sums} axis="번호 합계 구간" /></div>
           <p className="research-chart-caption">합계 구간의 확률 분포이며 특정 조합의 당첨 확률 차이는 아닙니다.</p>
           <DataTable rows={data.sums} label="번호 합계 분포" />
         </article>
