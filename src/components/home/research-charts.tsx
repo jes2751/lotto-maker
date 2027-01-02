@@ -22,8 +22,8 @@ function Donut({ label, value, theory = false }: { label: string; value: number 
   return (
     <div className="research-donut-item">
       <svg viewBox="0 0 120 120" role="img" aria-label={`${label}, 연속번호 포함 ${pct(value)}`}>
-        <circle cx="60" cy="60" r="45" fill="none" stroke="#334155" strokeWidth="15" />
-        {value !== null && <circle cx="60" cy="60" r="45" fill="none" stroke={theory ? "#94a3b8" : "#41c9c0"} strokeWidth="15" pathLength="100" strokeDasharray={`${value} ${100-value}`} transform="rotate(-90 60 60)" />}
+        <circle cx="60" cy="60" r="45" fill="none" stroke="var(--lab-chart-track, #334155)" strokeWidth="15" />
+        {value !== null && <circle cx="60" cy="60" r="45" fill="none" stroke={theory ? "var(--lab-theory, #94a3b8)" : "var(--lab-observed, #41c9c0)"} strokeWidth="15" pathLength="100" strokeDasharray={`${value} ${100-value}`} transform="rotate(-90 60 60)" />}
         <text x="60" y="65" fill="currentColor" fontSize="20" fontWeight="700" textAnchor="middle">{value === null ? "–" : pct(value)}</text>
       </svg>
       <strong>{label}</strong>
@@ -43,9 +43,9 @@ function GroupedBars({ rows, axis }: { rows: DistributionCategory[]; axis: strin
             <span>{row.label}</span>
             <div className="research-bar-track">
               {row.observedPercent !== null && <i className="observed-bar" style={{ width: `${row.observedPercent/limit*100}%` }} />}
-              <i className="theory-bar" style={{ width: `${row.theoreticalPercent/limit*100}%` }} />
+              {row.theoreticalPercent > 0 && <i className="theory-bar" style={{ width: `${row.theoreticalPercent/limit*100}%` }} />}
             </div>
-            <span className="research-bar-value">{row.observedPercent === null ? "–" : row.observedPercent.toFixed(1)}</span>
+            <span className="research-bar-value"><span>{row.observedPercent === null ? "–" : row.observedPercent.toFixed(1)}</span><span>{row.theoreticalPercent.toFixed(1)}</span></span>
           </div>
         ))}
       </div>
@@ -59,17 +59,18 @@ function DistributionPlot({ rows }: { rows: DistributionCategory[] }) {
   const x = 30, y = 126, h = 105, step = 34;
   return (
     <svg className="research-histogram" viewBox="0 0 312 158" role="img" aria-label="번호 합계 30 단위 구간별 관측 및 이론 비율 비교, 단위 %. 정확한 값은 아래 수치 표 참조.">
+      <defs><pattern id="lab-theory-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.5" height="5" fill="var(--lab-theory, #94a3b8)" /></pattern></defs>
       {[0,limit/2,limit].map(v => {
         const at = y-h*v/limit;
-        return <g key={v}><text x="26" y={at+3} textAnchor="end" fontSize="9" fill="#94a3b8">{v}%</text><line x1={x} x2="304" y1={at} y2={at} stroke="#334155" strokeDasharray="2 3" /></g>;
+        return <g key={v}><text x="26" y={at+3} textAnchor="end" fontSize="11" fill="var(--lab-text-soft, #94a3b8)">{v}%</text><line x1={x} x2="304" y1={at} y2={at} stroke="var(--lab-chart-track, #334155)" strokeDasharray="2 3" /></g>;
       })}
       {rows.map((row,i) => {
         const observedH = (row.observedPercent ?? 0)/limit*h, theoryH = row.theoreticalPercent/limit*h, xx=x+i*step;
         return <g key={row.label}>
-          {row.observedPercent !== null && <rect x={xx+3} y={y-observedH} width="12" height={observedH} fill="#41c9c0" rx="1" />}
-          <rect x={xx+17} y={y-theoryH} width="12" height={theoryH} fill="#94a3b8" rx="1" />
-          <text x={xx+16} y="140" fontSize="9" fill="#c6d3e2" textAnchor="middle">{row.label.split("–")[0]}–</text>
-          <text x={xx+16} y="151" fontSize="9" fill="#c6d3e2" textAnchor="middle">{row.label.split("–")[1]}</text>
+          {row.observedPercent !== null && <rect x={xx+3} y={y-observedH} width="12" height={observedH} fill="var(--lab-observed, #41c9c0)" rx="1" />}
+          {row.theoreticalPercent > 0 && <rect x={xx+17} y={y-theoryH} width="12" height={theoryH} fill="url(#lab-theory-hatch)" rx="1" />}
+          <text x={xx+16} y="140" fontSize="10" fill="var(--lab-text-soft, #c6d3e2)" textAnchor="middle">{row.label.split("–")[0]}–</text>
+          <text x={xx+16} y="151" fontSize="10" fill="var(--lab-text-soft, #c6d3e2)" textAnchor="middle">{row.label.split("–")[1]}</text>
         </g>;
       })}
     </svg>
@@ -115,7 +116,8 @@ export function ResearchCharts({ data }: { data: ResearchDistribution }) {
             <div><span>관측 평균</span><strong>{data.observedMean === null ? "–" : data.observedMean.toFixed(1)}</strong></div>
             <div><span>이론 평균</span><strong>{data.theoreticalMean}</strong></div>
           </div>
-          <DistributionPlot rows={data.sums} />
+          <div className="lab-desktop-plot"><DistributionPlot rows={data.sums} /></div>
+          <div className="lab-mobile-plot"><GroupedBars rows={data.sums} axis="번호 합계 구간" /></div>
           <p className="research-chart-caption">합계 구간의 확률 분포이며 특정 조합의 당첨 확률 차이는 아닙니다.</p>
           <DataTable rows={data.sums} label="번호 합계 분포" />
         </article>

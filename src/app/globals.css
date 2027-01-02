@@ -858,3 +858,128 @@ p {
   background: linear-gradient(to right,transparent 49.5%,var(--panel-border) 50%,transparent 50.5%);
 }
 .research-match-track i { display: block; min-width: 0; border-radius: 1px; }
+
+
+/* Lab dashboard v1: scope the light surface to the overview so existing routes
+ * keep their current theme. Shared layout uses a consistent 8px rhythm.
+ * Design references: Apple HIG, Carbon 2x grid, Fluent responsive guidance. */
+.lab-dashboard {
+  --lab-space-1: .5rem;
+  --lab-space-2: 1rem;
+  --lab-space-3: 1.5rem;
+  --lab-space-4: 2rem;
+  --lab-surface: #ffffff;
+  --lab-canvas: #f3f5f7;
+  --lab-accent: #006d68;
+  --lab-observed: #006d68;
+  --lab-theory: #586a80;
+  --lab-chart-track: #d5dce4;
+  --lab-text-soft: #475569;
+  --text-main: #172b3a;
+  --text-soft: #334155;
+  --text-muted: #526277;
+  --panel-bg: var(--lab-surface);
+  --panel-soft: #f8fafc;
+  --panel-border: #d8dfe5;
+  color-scheme: light;
+  color: var(--text-main);
+  background: var(--lab-canvas);
+  font-family: system-ui, "Noto Sans KR", "Segoe UI", sans-serif;
+  font-weight: 400;
+  font-size: 1rem;
+}
+main:has(> .lab-dashboard) { background: #f3f5f7; }
+.lab-dashboard h1, .lab-dashboard h2, .lab-dashboard h3 {
+  font-family: inherit;
+  letter-spacing: -.025em;
+  font-weight: 650;
+}
+.lab-dashboard .research-intro h1 { font-size: clamp(1.875rem, 4vw, 2.75rem); }
+.lab-dashboard .research-intro > p:not(.research-kicker) { font-size: 1rem; }
+.lab-dashboard .research-panel {
+  border-radius: 1rem;
+  padding: var(--lab-space-2);
+  box-shadow: 0 2px 8px rgba(23, 43, 58, .04);
+}
+.lab-dashboard .research-heading h2 { font-size: 1.375rem; }
+.lab-dashboard .research-heading { gap: var(--lab-space-1) var(--lab-space-2); }
+.lab-dashboard .research-kicker, .lab-dashboard .research-text-link { color: var(--lab-accent); }
+.lab-dashboard .research-kicker { font-size: .8125rem; letter-spacing: .035em; }
+.lab-dashboard .research-caption, .lab-dashboard .research-chart-caption { font-size: .875rem; }
+.lab-dashboard .research-text-link { min-height: 44px; font-size: .9375rem; }
+.lab-dashboard .research-note { border-left-color: var(--lab-accent); background: #e7f3f2; font-size: .875rem; }
+.lab-dashboard .text-white:not(.research-ball-link span) { color: var(--text-main); }
+.lab-dashboard .text-slate-300, .lab-dashboard .text-slate-400 { color: var(--text-muted); }
+.lab-dashboard .research-actions a { font-size: 1rem; min-height: 44px; }
+.lab-dashboard .research-actions a:last-child { background: var(--lab-accent); border-color: var(--lab-accent); color: #fff; }
+.lab-dashboard .research-actions a:hover { text-decoration: underline; }
+.lab-dashboard .research-ball-grid { max-width: 23rem; grid-template-columns: repeat(6, minmax(44px, 1fr)); }
+.lab-dashboard .research-ball-link { min-width: 44px; }
+.lab-dashboard .research-ball-link > span { width: min(2.5rem, 100%); height: auto; aspect-ratio: 1; }
+.lab-dashboard .research-guide,
+.lab-dashboard .research-subpanel { padding: var(--lab-space-2); }
+.lab-dashboard .research-guide h3 { font-size: 1rem; }
+.lab-dashboard .research-guide p, .lab-dashboard .research-subpanel > p:not(.research-caption) { font-size: .9375rem; }
+.lab-dashboard .research-services a { display: inline-flex; min-height: 44px; align-items: center; }
+.lab-dashboard .lab-inline-links { display: flex; flex-wrap: wrap; gap: var(--lab-space-2); }
+.lab-dashboard :focus-visible { outline-color: var(--lab-accent); }
+.lab-dashboard .research-chart-card { padding: var(--lab-space-2); border-radius: .75rem; background: var(--panel-bg); }
+.lab-dashboard .research-chart-card h3 { font-size: 1.125rem; }
+.lab-dashboard .research-chart-legend { font-size: .875rem; }
+.lab-dashboard .research-chart-legend .observed-key, .lab-dashboard .observed-bar { background: var(--lab-observed); }
+.lab-dashboard .research-chart-legend .theory-key, .lab-dashboard .theory-bar {
+  background: repeating-linear-gradient(135deg, var(--lab-theory) 0 3px, var(--panel-bg) 3px 5px);
+}
+.lab-dashboard .research-bars-scale { margin-inline: 2.5rem 3.25rem; font-size: .75rem; }
+.lab-dashboard .research-bar-row { grid-template-columns: 2rem minmax(0, 1fr) 2.75rem; font-size: .8125rem; align-items: center; gap: .5rem; }
+.lab-dashboard .research-bar-value { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .125rem; line-height: 1.25; }
+.lab-dashboard .research-bar-track { height: 2rem; }
+.lab-dashboard .research-bars { gap: var(--lab-space-1); }
+.lab-dashboard .research-chart-details { font-size: .875rem; }
+.lab-dashboard .research-chart-details summary { min-height: 44px; padding: .75rem 0; }
+.lab-dashboard .research-chart-details th, .lab-dashboard .research-chart-details td { font-size: .75rem; padding: .5rem .125rem; overflow-wrap: anywhere; }
+.lab-dashboard .research-donut-item strong, .lab-dashboard .research-mean-grid span { font-size: .875rem; }
+.lab-dashboard .research-chart-grid { gap: var(--lab-space-2); }
+/* Six number links need 44px each. Reflow on a narrow viewport instead of
+ * shrinking usable targets or forcing horizontal scrolling. */
+@media (max-width: 415px) {
+  .lab-dashboard .research-ball-grid { grid-template-columns: repeat(3, minmax(44px, 1fr)); }
+  .lab-dashboard .research-chart-card { padding: .75rem; }
+}
+@media (min-width: 768px) {
+  .lab-dashboard .research-panel { padding: var(--lab-space-3); }
+  .lab-dashboard .research-actions { max-width: 26rem; }
+  .lab-dashboard .research-chart-card { padding: var(--lab-space-3); }
+}
+.research-header { background: #101c29; }
+.research-nav { gap: .5rem; }
+.research-nav-link { font-size: .875rem; }
+.research-footer a { min-height: 44px; }
+@media (prefers-color-scheme: dark) {
+  main:has(> .lab-dashboard) { background: #101c29; }
+  .lab-dashboard {
+    --lab-surface: #142331;
+    --lab-canvas: #101c29;
+    --lab-accent: #70dfd3;
+    --lab-observed: #70dfd3;
+    --lab-theory: #a5b6c9;
+    --lab-chart-track: #405164;
+    --lab-text-soft: #d0dbe6;
+    --text-main: #edf4fb;
+    --text-soft: #d0dbe6;
+    --text-muted: #aebdcb;
+    --panel-soft: #1b2c3b;
+    --panel-border: #405164;
+    color-scheme: dark;
+  }
+  .lab-dashboard .research-note { background: #173935; }
+  .lab-dashboard .research-actions a:last-child { color: #102c29; }
+}
+
+.lab-dashboard .lab-mobile-plot { display: none; }
+@media (max-width: 639px) {
+  .lab-dashboard .lab-desktop-plot { display: none; }
+  .lab-dashboard .lab-mobile-plot { display: block; }
+  .lab-dashboard .lab-mobile-plot .research-bar-row { grid-template-columns: 3.5rem minmax(0,1fr) 2.75rem; }
+  .lab-dashboard .lab-mobile-plot .research-bars-scale { margin-inline: 4rem 3.25rem; }
+}
