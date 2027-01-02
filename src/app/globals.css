@@ -929,9 +929,8 @@ main:has(> .lab-dashboard) { background: #f3f5f7; }
 .lab-dashboard .research-chart-legend .observed-key, .lab-dashboard .observed-bar { background: var(--lab-observed); }
 .lab-dashboard .research-chart-legend .theory-key, .lab-dashboard .theory-bar {
   background: repeating-linear-gradient(135deg, var(--lab-theory) 0 3px, var(--panel-bg) 3px 5px);
-  border: 1px solid var(--lab-theory);
 }
-.lab-dashboard .research-bars-scale { margin-inline: 2.5rem 3rem; font-size: .75rem; }
+.lab-dashboard .research-bars-scale { margin-inline: 2.5rem 3.25rem; font-size: .75rem; }
 .lab-dashboard .research-bar-row { grid-template-columns: 2rem minmax(0, 1fr) 2.75rem; font-size: .8125rem; align-items: center; gap: .5rem; }
 .lab-dashboard .research-bar-value { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .125rem; line-height: 1.25; }
 .lab-dashboard .research-bar-track { height: 2rem; }
@@ -975,4 +974,12 @@ main:has(> .lab-dashboard) { background: #f3f5f7; }
   }
   .lab-dashboard .research-note { background: #173935; }
   .lab-dashboard .research-actions a:last-child { color: #102c29; }
+}
+
+.lab-dashboard .lab-mobile-plot { display: none; }
+@media (max-width: 639px) {
+  .lab-dashboard .lab-desktop-plot { display: none; }
+  .lab-dashboard .lab-mobile-plot { display: block; }
+  .lab-dashboard .lab-mobile-plot .research-bar-row { grid-template-columns: 3.5rem minmax(0,1fr) 2.75rem; }
+  .lab-dashboard .lab-mobile-plot .research-bars-scale { margin-inline: 4rem 3.25rem; }
 }
