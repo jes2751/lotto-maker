@@ -160,9 +160,8 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* ── Mode Selector ──────────────────────── */}
-      <section className="panel">
-        <p className="eyebrow">조회 방식 선택</p>
+      <section className="panel" aria-label="당첨 확인 설정">
+        <p className="text-sm font-semibold text-white">조회 방식 선택</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <button
             type="button"
@@ -187,13 +186,10 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
           </button>
         </div>
 
+        <div className="mt-4 grid min-w-0 items-start gap-4 md:grid-cols-2">
         {checkMode === "single" ? (
-          <div className="mt-3 border-t border-white/10 pt-3">
-            <h2 className="text-2xl font-semibold text-white">
-              비교 회차
-            </h2>
-
-            <div className="mt-2 flex flex-wrap items-end gap-2">
+          <div className="min-w-0">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
               <label className="space-y-2 text-sm text-slate-300">
                 <span>회차 번호</span>
                 <input
@@ -207,29 +203,26 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
                   onKeyDown={(e) => { if (e.key === "Enter") handleRoundChange(); }}
                   inputMode="numeric"
                   placeholder="예: 1217"
-                  className="w-32 rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-white placeholder:text-slate-500"
+                  className="min-h-[44px] w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-base text-white placeholder:text-slate-500"
                 />
               </label>
               <button
                 type="button"
                 onClick={handleRoundChange}
 
-                className="rounded-full border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-slate-200 transition hover:border-white/30 disabled:opacity-50"
+                className="min-h-[44px] rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-white/30 disabled:opacity-50"
               >
                 회차 불러오기
               </button>
             </div>
 
-            <div className="mt-3 rounded-xl border border-white/10 bg-slate-950/40 p-3">
+            <div className="mt-2 rounded-xl border border-white/10 bg-slate-950/40 p-2">
               {Number(roundInput) !== draw.round && <p className="mb-3 text-sm text-slate-300" role="status">입력한 회차를 불러오기 전이며, 아래는 이전에 선택한 비교 대상입니다.</p>}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <span className="text-xs uppercase tracking-[0.22em] text-slate-500">비교 대상</span>
-                  <p className="mt-1 text-xl font-semibold text-white">{draw.round}회 ({draw.drawDate})</p>
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-x-2">
+                <p className="text-sm font-semibold text-white">비교 대상 {draw.round}회 ({draw.drawDate})</p>
                 <Link
                   href={`/draws/${draw.round}`} prefetch={false}
-                  className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-300 transition hover:border-white/30"
+                  className="inline-flex min-h-[44px] items-center text-sm text-slate-300 underline underline-offset-4"
                 >
                   회차 상세 보기
                 </Link>
@@ -246,28 +239,23 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
             </div>
           </div>
         ) : (
-          <div className="mt-3 border-t border-white/10 pt-3">
-            <h2 className="text-2xl font-semibold text-white">
-              입력 번호가 보관된 당첨 자료와 얼마나 일치할까요?
-            </h2>
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold text-white">보관된 전체 회차 대조</h2>
             <p className="mt-2 text-sm leading-7 text-slate-400">
               이 페이지에 제공된 공식 회차 자료 {draws.length}건(최신 제공 회차 {latestDraw.round}회)을 대상으로 비교합니다.<br/>
               입력한 번호는 서버로 전송하지 않고 기기 안에서 계산합니다. 제공 자료의 범위를 벗어난 회차는 포함되지 않습니다.
             </p>
           </div>
         )}
-      </section>
-
-      {/* ── Number Input ──────────────────────── */}
-      <section className="panel">
-        <h2 className="text-lg font-semibold text-white">
+      <div className="min-w-0">
+        <h2 className="text-base font-semibold text-white">
           내 번호 6개 입력
         </h2>
         <p className="mt-2 text-sm text-slate-400">
           1~45 사이의 숫자 6개를 순서와 상관없이 넣으면 됩니다.
         </p>
 
-        <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+        <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6 md:grid-cols-3">
           {numberInputs.map((value, index) => (
             <input
               key={index}
@@ -290,14 +278,14 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
             type="button"
             onClick={handleCheck}
             disabled={loading}
-            className="cta-button"
+            className="cta-button min-h-[44px] flex-1"
           >
             {loading ? "확인 중..." : checkMode === "single" ? "당첨 확인하기" : "전체 회차 조회하기"}
           </button>
           <button
             type="button"
             onClick={handleClear}
-            className="rounded-full border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium text-slate-300 transition hover:border-white/30"
+            className="min-h-[44px] rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-300 transition hover:border-white/30"
           >
             초기화
           </button>
@@ -308,6 +296,9 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
             {error}
           </div>
         ) : null}
+      </div>
+      </div>
+      <p className="mt-3 text-xs leading-relaxed text-slate-300">보관된 공식 회차 {draws.length}건을 기기 안에서 대조합니다. 입력 번호는 서버로 전송하거나 저장하지 않습니다. QR·검증번호는 공유하지 마세요.</p>
       </section>
 
       {/* ── Result: Single ──────────────────────── */}
