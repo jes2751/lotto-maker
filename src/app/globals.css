@@ -1055,3 +1055,7 @@ main:has(> .lab-dashboard) { background: #101c29; }
 @media(min-width:768px) {
   .lab-shell .lab-metric-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap:1rem; }
 }
+/* Scope theme-specific accents to the curiosity lab, including its entry cards. */
+.curiosity-experiment .curiosity-bar-fill { background: #41c9c0; }
+:root[data-theme="light"] .curiosity-experiment :is(.research-kicker,.research-text-link) { color: #086d68; }
+:root[data-theme="light"] .curiosity-experiment .curiosity-bar-fill { background: #086d68; }

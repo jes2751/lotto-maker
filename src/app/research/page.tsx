@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ExperimentCard } from "@/components/lotto/experiment-card";
 import { drawRepository } from "@/lib/lotto";
 import { computeResearchDistributions } from "@/lib/lotto/research-distributions";
 import { runSyntheticResearch } from "@/lib/lotto/synthetic-research";
@@ -37,6 +38,7 @@ export default async function ResearchPage() {
         </div>
         <p className="research-caption mt-2">추첨 데이터와 확률 이론으로 검증한 연구 결과를 날짜별로 확인하세요.</p>
       </section>
+      <ExperimentCard />
       <section className="research-panel">
         <h2 className="text-xl font-semibold text-white">자료 출처 및 표본 규모</h2>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
