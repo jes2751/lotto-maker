@@ -28,7 +28,7 @@ export default async function CheckPage() {
 
   if (!latestDraw) {
     return (
-      <div className="mx-auto flex max-w-5xl flex-col gap-8 px-6 py-12">
+      <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
         <section className="panel">
           <p className="eyebrow">내 당첨 확인기</p>
           <h1 className="mt-4 text-4xl font-semibold text-white">
@@ -43,7 +43,7 @@ export default async function CheckPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8 px-6 py-12">
+    <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -71,14 +71,14 @@ export default async function CheckPage() {
         </p>
       </div>
 
+      <CheckerPanel latestDraw={latestDraw} draws={draws} />
       <details className="research-panel info-reading lab-disclosure">
         <summary className="font-semibold text-white">QR 판독 준비 중 · 직접 입력만 가능</summary>
         <p className="research-caption mt-2">공식 티켓 형식과 실제 기기 검증이 완료되지 않아 QR 사진 및 카메라 판독은 제공하지 않습니다. 아래에서 회차와 번호를 직접 입력해 주세요.</p>
         <p className="research-caption mt-3">티켓 QR 사진·코드와 검증번호를 다른 사람과 공유하지 마세요. 실물 티켓과 공식 추첨 결과를 대조하세요.</p>
         <a href="https://m.dhlottery.co.kr/guide/wnrGuide" className="research-text-link mt-2" rel="noreferrer">동행복권 공식 당첨금 안내 →</a>
       </details>
-      <p className="research-caption">보관된 공식 회차 {draws.length}건을 기기 안에서 대조합니다. 입력 번호는 서버로 전송하거나 저장하지 않습니다. QR·검증번호는 공유하지 마세요.</p>
-      <CheckerPanel latestDraw={latestDraw} draws={draws} />
+
     </div>
   );
 }
