@@ -3,7 +3,7 @@ import { randomSalesExperiment as experiment } from "@/lib/research/random-sales
 
 export function ExperimentCard() {
   return (
-    <section aria-labelledby="curiosity-lab-heading" className="research-panel min-w-0">
+    <section aria-labelledby="curiosity-lab-heading" className="curiosity-experiment research-panel min-w-0">
       <p className="research-kicker">EXPERIMENT · 01</p>
       <h2 id="curiosity-lab-heading" className="text-xl font-semibold" style={{color:"var(--text-main)"}}>엉뚱한 로또 실험실</h2>
       <Link href={experiment.path} className="research-chart-card mt-3 block min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">

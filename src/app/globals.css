@@ -858,3 +858,8 @@ p {
   background: linear-gradient(to right,transparent 49.5%,var(--panel-border) 50%,transparent 50.5%);
 }
 .research-match-track i { display: block; min-width: 0; border-radius: 1px; }
+
+/* Scope theme-specific accents to the curiosity lab, including its entry cards. */
+.curiosity-experiment .curiosity-bar-fill { background: #41c9c0; }
+:root[data-theme="light"] .curiosity-experiment :is(.research-kicker,.research-text-link) { color: #086d68; }
+:root[data-theme="light"] .curiosity-experiment .curiosity-bar-fill { background: #086d68; }

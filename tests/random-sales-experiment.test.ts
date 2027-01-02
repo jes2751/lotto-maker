@@ -47,6 +47,12 @@ test("experiment entry links are discoverable and render a labeled static educat
   const html = renderToStaticMarkup(RandomSalesExperimentPage());
   const card = renderToStaticMarkup(createElement(ExperimentCard));
   assert.ok(card.includes(`href="${experiment.path}"`));
+  assert.match(card, /curiosity-experiment/);
+  assert.match(html, /curiosity-experiment/);
+  assert.match(html, /curiosity-bar-fill/);
+  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /:root\[data-theme="light"\] \.curiosity-experiment :is\(\.research-kicker,\.research-text-link\)\s*\{\s*color: #086d68;/);
+  assert.match(css, /:root\[data-theme="light"\] \.curiosity-experiment \.curiosity-bar-fill\s*\{\s*background: #086d68;/);
   for (const path of ["../src/app/research/page.tsx", "../src/app/research/reports/page.tsx"]) {
     assert.match(readFileSync(new URL(path, import.meta.url),"utf8"), /<ExperimentCard\s*\/>/);
   }

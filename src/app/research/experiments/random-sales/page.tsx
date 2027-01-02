@@ -18,7 +18,7 @@ const peak = Math.max(...summary.bins.map(bin => bin.count));
 
 export default function RandomSalesExperimentPage() {
   return (
-    <div className="research-home mx-auto flex max-w-4xl min-w-0 flex-col gap-4 px-4 py-5 sm:px-6 sm:py-9" lang="ko">
+    <div className="curiosity-experiment research-home mx-auto flex max-w-4xl min-w-0 flex-col gap-4 px-4 py-5 sm:px-6 sm:py-9" lang="ko">
       <nav aria-label="경로" className="flex flex-wrap gap-x-4">
         <Link href="/research" className="research-text-link">← 연구소</Link>
         <Link href="/research/reports" className="research-text-link">연구 리포트</Link>
@@ -54,7 +54,7 @@ export default function RandomSalesExperimentPage() {
               <div key={bin.from} className="grid grid-cols-[3.5rem_minmax(0,1fr)_5.4rem] items-center gap-2">
                 <span style={{color:"var(--text-soft)"}}>{bin.from}–{bin.to}회</span>
                 <div aria-hidden="true" className="h-3 overflow-hidden rounded-sm" style={{background:"var(--panel-soft)",border:"1px solid var(--panel-border)"}}>
-                  <div className="h-full rounded-sm" style={{width:`${bin.count / peak * 100}%`,background:"#41c9c0"}} />
+                  <div className="curiosity-bar-fill h-full rounded-sm" style={{width:`${bin.count / peak * 100}%`}} />
                 </div>
                 <span className="text-right" style={{color:"var(--text-main)"}}>{fmt(bin.count)}개</span>
               </div>
