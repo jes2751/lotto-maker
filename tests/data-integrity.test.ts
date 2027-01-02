@@ -119,3 +119,11 @@ test("partial archive candidates stay incomplete when another weekly result is d
 
   assert.throws(() => planArchiveUpdate(base, [final], now), /sequence/);
 });
+
+test("round 1220 archive preserves total sales rather than first-prize payout", () => {
+  const draw = localDraws.find(item => item.round === 1220);
+  assert.ok(draw);
+  assert.equal(draw.totalPrize, 121958822000);
+  assert.equal(draw.firstPrize, 2114514161);
+  assert.equal(draw.winnerCount, 14);
+});
