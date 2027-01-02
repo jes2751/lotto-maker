@@ -860,8 +860,8 @@ p {
 .research-match-track i { display: block; min-width: 0; border-radius: 1px; }
 
 
-/* Lab dashboard v1: scope the light surface to the overview so existing routes
- * keep their current theme. Shared layout uses a consistent 8px rhythm.
+/* Lab dashboard: unified dark surface consistent with the site shell.
+ * Shared layout uses a consistent 8px rhythm.
  * Design references: Apple HIG, Carbon 2x grid, Fluent responsive guidance. */
 .lab-dashboard {
   --lab-space-1: .5rem;
@@ -876,7 +876,7 @@ p {
   --lab-chart-track: #405164;
   --lab-text-soft: #d0dbe6;
   --text-main: #edf4fb;
-  --text-soft: #334155;
+  --text-soft: #d0dbe6;
   --text-muted: #aebdcb;
   --panel-bg: var(--lab-surface);
   --panel-soft: #1b2c3b;
