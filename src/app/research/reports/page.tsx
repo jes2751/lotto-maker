@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ExperimentCard } from "@/components/lotto/experiment-card";
 import { listResearchReports, reportPath, comparisonTotal } from "@/lib/research/reports";
 import { createPageMetadata } from "@/lib/site";
 import styles from "./reports.module.css";
@@ -37,6 +38,7 @@ export default function ReportsPage() {
           </article>
         ))}
       </section>
+      <ExperimentCard />
       <aside className="research-note">연구 리포트는 데이터와 확률의 이해를 돕기 위한 자료입니다. 추첨 결과를 예측하거나 특정 번호를 추천하지 않습니다.</aside>
     </div>
   );

@@ -26,7 +26,7 @@ export function NumberSet({
     : "h-10 w-10 text-lg";
 
   return (
-    <div className={`flex items-center ${gapClass} ${wrapClass} ${className ?? ""}`.trim()}>
+    <div className={`lab-number-set flex items-center ${gapClass} ${wrapClass} ${className ?? ""}`.trim()}>
       {numbers.map((number) => {
         const href = hrefBuilder?.(number, false);
 

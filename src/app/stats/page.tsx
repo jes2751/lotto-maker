@@ -113,21 +113,8 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
         </div>
       </section>
 
-      <section className="panel mt-2">
-        <h2 className="mb-4 text-xl font-semibold text-white">주제별 심층 분석</h2>
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {entryCards.map((item) => (
-            <Link key={item.title} href={item.href} className="play-card">
-              <span className="play-card-kicker">{item.kicker}</span>
-              <span className="play-card-title">{item.title}</span>
-              <span className="play-card-body">{item.body}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       <section className="panel">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="lab-metric-grid">
           <article id="odd-even-pattern" className="kpi-cell">
             <p className="text-base text-slate-300">{getPeriodLabel(selectedPeriod)}</p>
             <p className="mt-3 text-3xl font-semibold text-white">{selectedSummary.totalDraws}회</p>
@@ -150,6 +137,19 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
           </article>
         </div>
       </section>
+
+      <details className="panel lab-disclosure">
+        <summary className="font-semibold text-white">주제별 심층 분석</summary>
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {entryCards.map((item) => (
+            <Link key={item.title} href={item.href} className="play-card">
+              <span className="play-card-kicker">{item.kicker}</span>
+              <span className="play-card-title">{item.title}</span>
+              <span className="play-card-body">{item.body}</span>
+            </Link>
+          ))}
+        </div>
+      </details>
 
       <section id="recent-10-draw-analysis" className="grid gap-6 lg:grid-cols-2">
         <div className="panel">
@@ -229,7 +229,7 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
               </article>
             ))}
             <Link href="/generated-stats" className="secondary-button justify-center">
-              우리 유저 데이터로 이어 보기
+              사이트 기존 생성 통계 보기
             </Link>
           </div>
         </div>

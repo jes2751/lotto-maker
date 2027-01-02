@@ -24,3 +24,5 @@ import "./release-safety.test";
 import "./observability-policy.test";
 
 import "./research-reports.test";
+
+import "./random-sales-experiment.test";

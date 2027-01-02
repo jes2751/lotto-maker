@@ -33,7 +33,7 @@ export default async function OddEvenPatternPage() {
         </p>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-2 xl:grid-cols-4">
         {summary.map((item) => (
           <div key={item.label} className="rounded-3xl border border-white/10 bg-slate-900/70 p-5">
             <p className="text-xs uppercase tracking-[0.22em] text-slate-500">{item.label}</p>

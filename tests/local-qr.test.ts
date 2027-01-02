@@ -60,8 +60,8 @@ test("review screen explicitly fails closed and keeps QR handling separate from 
 test("public check page leaves review-only QR scanning unavailable", async () => {
   const { default: CheckPage } = await import("../src/app/check/page");
   const html = renderToStaticMarkup(await CheckPage());
-  assert.match(html, /QR 판독 준비 중/);
-  assert.match(html, /QR 사진 및 카메라 판독은 제공하지 않습니다/);
+  assert.match(html, /티켓 QR·검증번호는 공유하지 마세요/);
+  assert.doesNotMatch(html, /QR 판독 준비 중|QR 사진 및 카메라 판독은 제공하지 않습니다/);
   assert.match(html, /https:\/\/m\.dhlottery\.co\.kr\/guide\/wnrGuide/);
   assert.doesNotMatch(html, /QR 사진 선택|카메라 판독을 취소|카메라 미리보기/);
 });

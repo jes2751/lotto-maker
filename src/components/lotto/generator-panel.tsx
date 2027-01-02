@@ -16,63 +16,10 @@ import type {
 
 const STORAGE_KEY = "lotto-lab-saved-sets";
 
-const strategies: Array<{
-  value: GenerationStrategy;
-  label: string;
-  tone: string;
-  flavor: string;
-  cue: string;
-  description: string;
-  accent: string;
-  selectedAccent: string;
-  signal: string[];
-}> = [
-  {
-    value: "mixed",
-    label: "혼합 방식",
-    tone: "빠른 기본값",
-    flavor: "START",
-    cue: "공식 자료 확인 필요",
-    description: "기초 자료 검증이 완료될 때까지 이 방식은 제공하지 않습니다."
-,
-    accent: "border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.06)_0%,rgba(15,23,42,0.92)_100%)]",
-    selectedAccent: "border-accent bg-[linear-gradient(180deg,rgba(255,143,0,0.22)_0%,rgba(255,143,0,0.06)_100%)] shadow-[0_18px_38px_rgba(255,143,0,0.12)]",
-    signal: ["검토 중"]
-  },
-  {
-    value: "frequency",
-    label: "빈도 방식",
-    tone: "통계 몰입형",
-    flavor: "DATA",
-    cue: "공식 자료 확인 필요",
-    description: "기초 자료 검증이 완료될 때까지 이 방식은 제공하지 않습니다.",
-    accent: "border-teal/20 bg-[linear-gradient(180deg,rgba(45,212,191,0.10)_0%,rgba(15,23,42,0.92)_100%)]",
-    selectedAccent: "border-teal bg-[linear-gradient(180deg,rgba(45,212,191,0.22)_0%,rgba(45,212,191,0.05)_100%)] shadow-[0_18px_38px_rgba(45,212,191,0.12)]",
-    signal: ["검토 중"]
-  },
-  {
-    value: "random",
-    label: "랜덤 방식",
-    tone: "가볍게 시작",
-    flavor: "QUICK",
-    cue: "무작위 추출",
-    description: "1부터 45까지 중복 없이 무작위로 번호를 생성합니다.",
-    accent: "border-sky-400/20 bg-[linear-gradient(180deg,rgba(56,189,248,0.10)_0%,rgba(15,23,42,0.92)_100%)]",
-    selectedAccent: "border-sky-400 bg-[linear-gradient(180deg,rgba(56,189,248,0.22)_0%,rgba(56,189,248,0.05)_100%)] shadow-[0_18px_38px_rgba(56,189,248,0.12)]",
-    signal: ["즉시 생성", "무작위", "빠른 스타트"]
-  },
-  {
-    value: "filter",
-    label: "필터 방식",
-    tone: "직접 설계",
-    flavor: "CRAFT",
-    cue: "조건을 걸고 맞춤형으로 조정",
-    description: "고정수, 제외수, 홀짝, 합계, 연속번호 조건을 넣어 맞춤형으로 생성합니다.",
-    accent: "border-fuchsia-400/20 bg-[linear-gradient(180deg,rgba(217,70,239,0.10)_0%,rgba(15,23,42,0.92)_100%)]",
-    selectedAccent: "border-fuchsia-400 bg-[linear-gradient(180deg,rgba(217,70,239,0.22)_0%,rgba(217,70,239,0.05)_100%)] shadow-[0_18px_38px_rgba(217,70,239,0.12)]",
-    signal: ["조건 직접 설정", "입력 조건 적용", "맞춤형"]
-  }
-];
+const strategies = [
+  { value: "random", label: "랜덤 방식", description: "무작위 추출" },
+  { value: "filter", label: "필터 방식", description: "조건 직접 설정" }
+] as const;
 
 const oddEvenOptions: Array<{ value: OddEvenFilter; label: string }> = [
   { value: "any", label: "조건 없음" },
@@ -186,11 +133,6 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
     return parts.length > 0 ? parts.join(" / ") : "조건 없음";
   }, [allowConsecutive, excludedNumbers, fixedNumbers, oddEven, sumMax, sumMin]);
 
-  const selectedStrategy = useMemo(
-    () => strategies.find((item) => item.value === strategy),
-    [strategy]
-  );
-
   async function generate() {
     setLoading(true);
     setError(null);
@@ -246,178 +188,29 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
   }, []);
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="panel">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">전략 무대</p>
-            <h2 className="mt-3 text-2xl font-semibold text-white">생성 방식 선택</h2>
-          </div>
-          <div className="rounded-full border border-white/10 px-4 py-2 text-sm text-slate-300">
-            보너스 번호는 항상 포함됩니다.
-          </div>
-        </div>
-
-        <div className="mt-6 grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
-          {strategies.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              disabled={item.value === "mixed" || item.value === "frequency"}
-              onClick={() => setStrategy(item.value)}
-              aria-pressed={strategy === item.value}
-              className={[
-                "group rounded-[24px] border px-5 py-5 text-left transition duration-300",
-                strategy === item.value
-                  ? `${item.selectedAccent} text-white`
-                  : `${item.accent} text-slate-300 hover:border-white/25 hover:bg-white/[0.07]`
-              ].join(" ")}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-slate-500 transition group-hover:text-slate-300">
-                    {item.flavor}
-                  </div>
-                  <div className="mt-2 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-slate-500 transition group-hover:text-slate-300">
-                    {item.tone}
-                  </div>
-                  <div className="mt-3 font-medium text-[1.1rem]">{item.label}</div>
-                </div>
-                <span
-                  className={[
-                    "rounded-xl px-3 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.16em] transition",
-                    strategy === item.value
-                      ? "bg-accent text-slate-950 shadow-[0_0_12px_rgba(255,143,0,0.4)]"
-                      : "border border-white/10 bg-white/5 text-slate-400 group-hover:bg-white/10 group-hover:text-white"
-                  ].join(" ")}
+    <div className="flex flex-col gap-4">
+      <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 sm:p-6" aria-label="번호 생성 설정">
+        <div className="space-y-4">
+          <fieldset>
+            <legend className="mb-2 text-base font-semibold text-white">생성 방식 선택</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {strategies.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => setStrategy(item.value)}
+                  aria-pressed={strategy === item.value}
+                  className={["min-h-[56px] min-w-0 rounded-xl border px-3 py-2 text-left transition", strategy === item.value ? "border-teal bg-teal/10 text-white" : "border-white/10 bg-white/5 text-slate-300 hover:border-white/30"].join(" ")}
                 >
-                  {item.value === "mixed" || item.value === "frequency" ? "검토 중" : strategy === item.value ? "선택됨" : "선택하기"}
-                </span>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {item.signal.map((signal) => (
-                  <span
-                    key={signal}
-                    className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-slate-300"
-                  >
-                    {signal}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-4 text-sm font-medium text-slate-200">{item.cue}</div>
-              <div className="mt-2 text-sm leading-7 text-slate-400">{item.description}</div>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="panel hero-panel">
-        <div className="space-y-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="eyebrow text-[0.72rem]">생성 기준</p>
-              <h3 className="mt-3 text-2xl font-semibold text-white">이번 회차 기준으로 바로 생성합니다</h3>
-              <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-400">
-                {strategy === "filter"
-                  ? "입력 조건은 기기에서 처리하며 서버에 전송하지 않습니다."
-                  : "생성 결과는 기기에서만 처리합니다."}
-              </p>
+                  <span className="block text-sm font-semibold">{item.label}{strategy === item.value ? " ✓" : ""}</span>
+                  <span className="mt-1 block text-xs text-slate-300">{item.description}</span>
+                </button>
+              ))}
             </div>
-            <span className="status-badge whitespace-nowrap">Ready</span>
-          </div>
-
-          <div className="soft-card">
-            <div className="grid gap-6 xl:grid-cols-[0.92fr_1.18fr]">
-              <div className="space-y-5 text-sm text-slate-300">
-                <div>
-                  <span className="eyebrow text-[0.72rem]">기준</span>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <div className="kpi-cell">
-                      <p className="text-sm text-slate-400">대상 회차</p>
-                      <p className="mt-2 text-2xl font-semibold text-white">{targetRound ? `${targetRound}회` : "준비 중"}</p>
-                    </div>
-                    <div className="kpi-cell">
-                      <p className="text-sm text-slate-400">저장 방식</p>
-                      <p className="mt-2 text-2xl font-semibold text-white">기기 내 저장</p>
-                    </div>
-                  </div>
-                </div>
-
-                <label className="block text-sm text-slate-300">
-                  <span className="eyebrow text-[0.72rem]">설정</span>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,0.82fr)_minmax(0,1fr)] sm:items-start">
-                    <select
-                      value={count}
-                      onChange={(event) => setCount(Number(event.target.value))}
-                      className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-lg font-semibold text-white"
-                    >
-                      {[1, 2, 3, 4, 5].map((option) => (
-                        <option key={option} value={option}>
-                          {option}세트
-                        </option>
-                      ))}
-                    </select>
-                    <p className="text-xs leading-6 text-slate-500">
-                      한 번에 1세트부터 5세트까지 생성합니다.
-                    </p>
-                  </div>
-                </label>
-              </div>
-
-              <div className="border-t border-white/8 pt-1 xl:border-t-0 xl:pt-0">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="eyebrow text-[0.72rem]">현재 전략</p>
-                    <p className="mt-3 text-base font-semibold text-white">{selectedStrategy?.label ?? strategy}</p>
-                  </div>
-                  <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-300">
-                    {selectedStrategy?.flavor ?? "MODE"}
-                  </span>
-                </div>
-                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-teal">
-                  {selectedStrategy?.tone ?? "빠른 선택"}
-                </p>
-                <p className="mt-3 text-sm font-medium leading-7 text-slate-200">
-                  {selectedStrategy?.cue ?? "지금 전략의 성격을 먼저 보고 바로 생성합니다."}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {(selectedStrategy?.signal ?? []).slice(0, 2).map((signal) => (
-                    <span
-                      key={signal}
-                      className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-slate-300"
-                    >
-                      {signal}
-                    </span>
-                  ))}
-                </div>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-white/8 bg-white/[0.03] px-4 py-3">
-                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                      생성 방식
-                    </p>
-                    <p className="mt-2 text-sm text-slate-200">
-                      {selectedStrategy?.signal?.[0] ?? "바로 생성"}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-white/8 bg-white/[0.03] px-4 py-3">
-                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                      읽는 방식
-                    </p>
-                    <p className="mt-2 text-sm text-slate-200">
-                      {selectedStrategy?.signal?.[1] ?? "공식 기준 비교"}
-                    </p>
-                  </div>
-                </div>
-                <p className="mt-4 text-sm leading-7 text-slate-400">
-                  {selectedStrategy?.description ?? "현재 전략 설명이 준비되지 않았습니다."}
-                </p>
-              </div>
-            </div>
-          </div>
-
+          </fieldset>
           {strategy === "filter" ? (
-            <div className="space-y-4">
-              <div className="soft-card">
+            <div className="space-y-3">
+              <div className="rounded-xl border border-white/10 px-3 py-2">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="eyebrow text-[0.72rem]">현재 필터 요약</p>
                   <p className="text-xs text-slate-500">
@@ -427,35 +220,35 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
                 <p className="mt-3 text-sm leading-7 text-slate-300">{filterSummary}</p>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-2">
-                <label className="space-y-2 text-sm text-slate-300">
+              <div className="grid gap-3 md:grid-cols-2">
+                <label className="min-w-0 space-y-2 text-sm text-slate-300">
                   <span>고정수 입력</span>
                   <input
                     value={fixedNumbersInput}
                     onChange={(event) => setFixedNumbersInput(event.target.value)}
                     placeholder="예: 3, 11, 27"
-                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-white placeholder:text-slate-500"
+                    className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-base text-white placeholder:text-slate-500"
                   />
                   <p className="text-xs text-slate-500">숫자는 최대 5개까지 넣을 수 있습니다.</p>
                 </label>
 
-                <label className="space-y-2 text-sm text-slate-300">
+                <label className="min-w-0 space-y-2 text-sm text-slate-300">
                   <span>제외수 입력</span>
                   <input
                     value={excludedNumbersInput}
                     onChange={(event) => setExcludedNumbersInput(event.target.value)}
                     placeholder="예: 1, 2, 45"
-                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-white placeholder:text-slate-500"
+                    className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-base text-white placeholder:text-slate-500"
                   />
                   <p className="text-xs text-slate-500">제외수는 최대 35개까지 넣을 수 있습니다.</p>
                 </label>
 
-                <label className="space-y-2 text-sm text-slate-300">
+                <label className="min-w-0 space-y-2 text-sm text-slate-300">
                   <span>홀짝 조건</span>
                   <select
                     value={oddEven}
                     onChange={(event) => setOddEven(event.target.value as OddEvenFilter)}
-                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-white"
+                    className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-base text-white"
                   >
                     {oddEvenOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -465,31 +258,31 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
                   </select>
                 </label>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="space-y-2 text-sm text-slate-300">
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="min-w-0 space-y-2 text-sm text-slate-300">
                     <span>합계 최소값</span>
                     <input
                       value={sumMin}
                       onChange={(event) => setSumMin(event.target.value)}
                       inputMode="numeric"
                       placeholder="예: 90"
-                      className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-white placeholder:text-slate-500"
+                      className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-base text-white placeholder:text-slate-500"
                     />
                   </label>
-                  <label className="space-y-2 text-sm text-slate-300">
+                  <label className="min-w-0 space-y-2 text-sm text-slate-300">
                     <span>합계 최대값</span>
                     <input
                       value={sumMax}
                       onChange={(event) => setSumMax(event.target.value)}
                       inputMode="numeric"
                       placeholder="예: 170"
-                      className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-white placeholder:text-slate-500"
+                      className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/10 bg-slate-900 px-3 py-3 text-base text-white placeholder:text-slate-500"
                     />
                   </label>
                 </div>
               </div>
 
-              <label className="soft-card flex items-center gap-3 text-sm text-slate-300">
+              <label className="flex min-h-[44px] items-center gap-3 text-sm text-slate-300">
                 <input
                   type="checkbox"
                   checked={allowConsecutive}
@@ -501,58 +294,47 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="signal-row lg:flex-1">
-              <span className="signal-row-dot" />
-              <span>
-                {targetRound
-                  ? `${targetRound}회 기준이며 신규 생성 기록을 서버에 보관하지 않습니다.`
-                  : "신규 생성 결과를 서버에 보관하지 않습니다."}
-              </span>
-            </div>
+          <label className="flex min-h-[44px] items-center justify-between gap-3 text-sm text-slate-300">
+            <span><span className="block font-semibold">생성할 세트 수</span><span className="block text-xs text-slate-400">보너스 번호 포함</span></span>
+            <select
+              value={count}
+              onChange={(event) => setCount(Number(event.target.value))}
+              className="min-h-[44px] rounded-xl border border-white/10 bg-slate-900 px-4 py-2 text-base font-semibold text-white"
+            >
+              {[1, 2, 3, 4, 5].map((option) => <option key={option} value={option}>{option}세트</option>)}
+            </select>
+          </label>
 
+          <div className="flex flex-col gap-2">
             <button
               type="button"
               onClick={() => void generate()}
-              className="cta-button h-14 w-full text-base lg:w-[18rem]"
+              className="cta-button min-h-[52px] w-full text-base"
               disabled={loading}
             >
               {loading ? "번호 생성 중..." : "번호 생성하기"}
             </button>
+            <p className="text-xs leading-relaxed text-slate-400">생성 결과는 서버에 저장되지 않습니다.</p>
           </div>
+          {error ? <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-3 text-sm text-rose-200">{error}</div> : null}
         </div>
       </section>
 
-      <section className="grid gap-8 xl:grid-cols-[1.35fr_0.65fr]">
+      <section className="grid gap-4 xl:grid-cols-[1.35fr_0.65fr]">
         <section className="panel">
-          <p className="eyebrow">생성 결과</p>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="mt-3 text-2xl font-semibold text-white">생성된 번호</h2>
-              <p className="mt-2 text-sm text-slate-400">
-                생성 결과는 이 기기에서만 처리되며 공개 집계에 추가하지 않습니다.
-              </p>
+              <h2 className="text-lg font-semibold text-white">생성된 번호</h2>
             </div>
-            <span className="rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.22em] text-slate-400">
-              {sets.length} set
+            <span role="status" className="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-400">
+              {sets.length}세트
             </span>
           </div>
 
-          {targetRound ? (
-            <div className="mt-4 rounded-[22px] border border-white/10 bg-white/5 px-5 py-4 text-sm text-slate-300">
-              현재 생성 결과는 <strong>{targetRound}회</strong> 기준으로 표시됩니다.
-            </div>
-          ) : null}
 
-          {error ? (
-            <div role="alert" className="mt-6 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-4 text-sm text-rose-200">
-              {error}
-            </div>
-          ) : null}
-
-          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+          <div className="mt-3 grid gap-3 lg:grid-cols-2">
             {sets.map((set) => (
-              <article key={set.id} className="rounded-3xl border border-white/10 bg-slate-900/70 p-5">
+              <article key={set.id} className="min-w-0 rounded-2xl border border-white/10 bg-slate-900/70 p-3 sm:p-5">
                 <ShareCard id={`share-card-${set.id}`} set={set} targetRound={targetRound} />
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.22em] text-teal">
@@ -569,21 +351,21 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <Link
                     href="/stats" prefetch={false}
-                    className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
                   >
                     공식 통계 보기
                   </Link>
                   <button
                     type="button"
                     onClick={() => saveSet(set)}
-                    className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
                   >
                     {savedId === set.id ? "✓ 저장 완료" : "저장"}
                   </button>
                   <button
                     type="button"
                     onClick={() => void copySet(set)}
-                    className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
                   >
                     {copiedId === set.id ? "✓ 복사 완료" : "복사"}
                   </button>
@@ -593,21 +375,15 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
           </div>
 
           {!error && sets.length === 0 ? (
-            <div className="mt-6 rounded-3xl border border-dashed border-white/15 bg-slate-950/40 px-6 py-7">
-              <p className="text-base font-semibold text-white">아직 생성된 결과가 없습니다.</p>
-              <p className="mt-2 text-sm leading-7 text-slate-400">
-                위에서 전략을 선택하고 번호를 생성하면, 이 영역에 결과와 저장·공유 동작이 함께 나타납니다.
-              </p>
-            </div>
+            <p className="mt-2 text-sm text-slate-400">생성된 번호가 이곳에 표시됩니다.</p>
           ) : null}
         </section>
 
-        <section className="panel">
-          <p className="eyebrow">임시 저장</p>
-          <h2 className="mt-3 text-2xl font-semibold text-white">다시 보고 싶은 번호</h2>
-          <p className="mt-2 text-sm text-slate-400">최근 저장한 번호를 최대 8세트까지 유지합니다.</p>
+        <details className="panel">
+          <summary className="min-h-[44px] cursor-pointer text-lg font-semibold text-white">이 기기에 저장한 번호 ({savedSets.length})</summary>
+          <p className="mt-2 text-sm text-slate-400">저장 버튼으로 이 기기에 최대 8세트를 보관할 수 있습니다.</p>
 
-          <div className="mt-6 space-y-4">
+          <div className="mt-3 space-y-3">
             {savedSets.map((set) => (
               <article key={set.id} className="rounded-3xl border border-white/10 bg-slate-900/70 p-5">
                 <ShareCard id={`share-card-${set.id}`} set={set} targetRound={targetRound} />
@@ -619,7 +395,7 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
                     <button
                       type="button"
                       onClick={() => removeSavedSet(set.id)}
-                      className="rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.22em] text-slate-200 transition hover:border-white/30"
+                      className="min-h-[44px] rounded-full border border-white/10 px-3 py-1 text-xs text-slate-200 transition hover:border-white/30"
                     >
                       삭제
                     </button>
@@ -632,17 +408,9 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
               </article>
             ))}
 
-            {savedSets.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-white/15 bg-slate-950/40 px-6 py-7">
-                <p className="text-base font-semibold text-white">저장된 번호가 없습니다.</p>
-                <p className="mt-2 text-sm leading-7 text-slate-400">
-                  생성 결과에서 저장 버튼을 누르면 자주 다시 보고 싶은 번호를 이곳에 최대 8세트까지 보관할 수
-                  있습니다.
-                </p>
-              </div>
-            ) : null}
+            {savedSets.length === 0 ? <p className="text-sm text-slate-400">저장된 번호가 없습니다.</p> : null}
           </div>
-        </section>
+        </details>
       </section>
     </div>
   );

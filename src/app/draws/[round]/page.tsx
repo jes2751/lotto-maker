@@ -69,17 +69,9 @@ export default async function DrawDetailPage({ params }: DrawDetailPageProps) {
           <div>
             <p className="eyebrow">회차 상세</p>
             <h1 className="section-title mt-4 text-gradient-silver">{draw.round}회 당첨번호</h1>
-            <p className="mt-4 max-w-3xl text-slate-300">
-              {draw.drawDate} 추첨 결과와 기본 요약을 확인하고, 번호별 통계나 회차 분석으로 이어서 탐색할 수 있습니다.
+            <p className="mt-1 text-sm text-slate-300">
+              {draw.drawDate} 추첨
             </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/draws" className="secondary-button">
-              전체 회차 보기
-            </Link>
-            <Link href="/stats#recent-10-draw-analysis" className="cta-button">
-              회차 분석 보기
-            </Link>
           </div>
         </div>
       </section>
@@ -95,7 +87,7 @@ export default async function DrawDetailPage({ params }: DrawDetailPageProps) {
             ) : null}
           </div>
 
-          <div className="mt-6">
+          <div className="mt-2">
             <NumberSet
               numbers={draw.numbers}
               bonus={draw.bonus}
@@ -103,7 +95,7 @@ export default async function DrawDetailPage({ params }: DrawDetailPageProps) {
             />
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          <div className="lab-kpi-compact mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
             <div className="kpi-cell">
               <p className="text-xs uppercase tracking-[0.22em] text-muted">Round</p>
               <p className="mt-2 text-2xl font-semibold text-white">{draw.round}회</p>
@@ -118,7 +110,7 @@ export default async function DrawDetailPage({ params }: DrawDetailPageProps) {
             </div>
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
             <DrawNavigationLink
               href={newerDraw ? `/draws/${newerDraw.round}` : null}
               className={[
