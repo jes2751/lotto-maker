@@ -43,7 +43,7 @@ test("home page renders focused core sections", async () => {
 test("generate page renders generator overview", async () => {
   const html = renderToStaticMarkup(await GeneratePage());
 
-  assert.match(html, /Playboard Mode/);
+  assert.match(html, /id="generator-title"/);
   assert.match(html, /generator-panel/);
   assert.match(html, /대상 회차/);
   assert.equal((html.match(/생성 결과는 서버에 저장되지 않습니다\./g) ?? []).length, 1);
@@ -53,6 +53,22 @@ test("generate page renders generator overview", async () => {
   assert.match(html, /혼합 방식|필터 방식/);
   assert.match(html, /모든 6개 번호 조합의 1등 당첨 확률은 동일합니다/);
   assert.doesNotMatch(html, /독식 유리|재생성을 권장/);
+});
+
+test("generator opens with two active options, count, CTA and optional guide in order", async () => {
+  const html = renderToStaticMarkup(await GeneratePage());
+  const method = html.indexOf("생성 방식 선택");
+  const count = html.indexOf("생성할 세트 수");
+  const button = html.indexOf("번호 생성하기");
+  const guide = html.indexOf("생성기 이용 가이드");
+  assert.ok(method > 0 && method < count && count < button && button < guide);
+  assert.match(html, /aria-pressed="true"[^>]*>[\s\S]*?랜덤 방식/);
+  assert.match(html, /aria-pressed="false"[^>]*>[\s\S]*?필터 방식/);
+  assert.equal((html.match(/aria-pressed=/g) ?? []).length, 2);
+  assert.doesNotMatch(html, /고정수 입력|제외수 입력|합계 최소값/);
+  assert.match(html, /<option value="5" selected="">5세트<\/option>/);
+  assert.match(html, /혼합·빈도 방식[\s\S]*?기초 자료 검증이 완료될 때까지 제공하지 않습니다/);
+  assert.match(html, /모든 6개 번호 조합의 1등 당첨 확률은 동일합니다/);
 });
 
 test("generated stats page renders public stats copy", async () => {
