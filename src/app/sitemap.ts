@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { drawRepository } from "@/lib/lotto";
 import { researchReports, reportPath } from "@/lib/research/reports";
+import { randomSalesExperiment } from "@/lib/research/random-sales";
 import { getSiteUrl } from "@/lib/site";
 
 interface StaticRoute {
@@ -71,5 +72,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6
   }));
 
-  return [...staticEntries, ...reportEntries, ...drawEntries, ...numberEntries];
+  return [...staticEntries, ...reportEntries, {
+    url: `${siteUrl}${randomSalesExperiment.path}`,
+    lastModified: randomSalesExperiment.publicationDate,
+    changeFrequency: "monthly",
+    priority: 0.6
+  }, ...drawEntries, ...numberEntries];
 }
