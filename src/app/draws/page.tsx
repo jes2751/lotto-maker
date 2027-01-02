@@ -118,17 +118,16 @@ export default async function DrawsPage({ searchParams }: DrawsPageProps) {
       <section className="panel hero-panel grid gap-6 lg:grid-cols-[1.08fr_0.92fr]">
         <div>
           <p className="eyebrow">Draw Archive</p>
-          <h1 className="section-title mt-4 text-gradient-silver">전체 회차를 빠르게 찾고 흐름을 이어서 보세요</h1>
+          <h1 className="section-title mt-4 text-gradient-silver">전체 회차 조회</h1>
           <p className="body-large mt-4 max-w-4xl text-slate-300">
-            최신 회차부터 과거 기록까지 한 번에 조회하고, 특정 회차나 포함 번호 기준으로 원하는 결과를 바로
-            좁혀서 볼 수 있습니다.
+            회차 또는 포함 번호로 공식 기록을 조회합니다.
           </p>
         </div>
 
         <div className="soft-card">
           <p className="eyebrow">빠른 필터</p>
           <div className="mt-4 grid gap-3">
-            <form action="/draws" className="flex flex-col gap-3 sm:flex-row">
+            <form action="/draws" className="lab-archive-form">
               <input type="hidden" name="limit" value={String(limit)} />
               {numberFilter.raw ? <input type="hidden" name="number" value={numberFilter.raw} /> : null}
               <label htmlFor="archive-round" className="sr-only">회차 번호</label>
@@ -164,7 +163,7 @@ export default async function DrawsPage({ searchParams }: DrawsPageProps) {
               </button>
             </form>
           </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-2 gap-2">
             <div className="kpi-cell">
               <p className="text-sm text-slate-400">최신 회차</p>
               <p className="mt-2 text-2xl font-semibold text-white">{latest ? `${latest.round}회` : "-"}</p>
@@ -245,10 +244,10 @@ export default async function DrawsPage({ searchParams }: DrawsPageProps) {
                 </Link>
               </div>
             </div>
-            <div className="mt-5">
+            <div className="mt-2">
               <NumberSet numbers={draw.numbers} bonus={draw.bonus} hrefBuilder={(value) => `/stats/numbers/${value}`} />
             </div>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
               <div className="kpi-cell text-sm text-slate-300">총 판매금: {formatDrawMoney(draw.totalPrize)}</div>
               <div className="kpi-cell text-sm text-slate-300">1등 당첨금: {formatDrawMoney(draw.firstPrize)}</div>
             </div>

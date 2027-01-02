@@ -125,41 +125,11 @@ export default async function GeneratedStatsPage() {
               집계 데이터를 불러오지 못했습니다. 빈 화면은 실제 생성 기록이 없다는 의미가 아닙니다.
             </p>
           ) : null}
-          <div className="mt-5 flex flex-wrap gap-2 md:mt-6 md:gap-2.5">
-            {copy.pills.map((item, index) => (
-              <span key={item} className={index > 1 ? "spark-pill hidden sm:inline-flex" : "spark-pill"}>
-                {item}
-              </span>
-            ))}
-          </div>
-          <div className="mt-6 grid gap-3 lg:grid-cols-2">
-            {copy.compareCards.map((item) => (
-              <Link key={item.title} href={item.href} className="play-card">
-                <span className="play-card-kicker">{item.kicker}</span>
-                <span className="play-card-title">{item.title}</span>
-                <span className="play-card-body">{item.body}</span>
-              </Link>
-            ))}
-          </div>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            {copy.links.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={[
-                  "primary" in item && item.primary ? "cta-button" : "secondary-button",
-                  "w-full sm:w-auto"
-                ].join(" ")}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
         </div>
 
         <div className="soft-card border-accent/20 bg-[linear-gradient(180deg,rgba(255,143,0,0.14)_0%,rgba(15,23,42,0.94)_100%)]">
           <p className="eyebrow">{locale === "ko" ? "집계 기준" : "Aggregation Scope"}</p>
-          <div className="mt-5 grid gap-3 lg:max-w-xl lg:grid-cols-2">
+          <div className="mt-3 grid grid-cols-2 gap-2 lg:max-w-xl">
             <div className="kpi-cell px-3 py-3 md:px-5 md:py-4">
               <p className="text-xs text-slate-400">{locale === "ko" ? "대상 회차" : "Target round"}</p>
               <p className="mt-2 text-lg font-semibold text-white md:text-2xl">
@@ -197,6 +167,38 @@ export default async function GeneratedStatsPage() {
       </section>
 
       {snapshot.source !== "empty" && <GeneratedStatsDashboard snapshot={toPublicGeneratedStatsSnapshot(snapshot)} />}
+      <details className="panel lab-disclosure"><summary className="font-semibold text-white">관련 연구 및 서비스</summary>
+          <div className="mt-5 flex flex-wrap gap-2 md:mt-6 md:gap-2.5">
+            {copy.pills.map((item, index) => (
+              <span key={item} className={index > 1 ? "spark-pill hidden sm:inline-flex" : "spark-pill"}>
+                {item}
+              </span>
+            ))}
+          </div>
+          <div className="mt-6 grid gap-3 lg:grid-cols-2">
+            {copy.compareCards.map((item) => (
+              <Link key={item.title} href={item.href} className="play-card">
+                <span className="play-card-kicker">{item.kicker}</span>
+                <span className="play-card-title">{item.title}</span>
+                <span className="play-card-body">{item.body}</span>
+              </Link>
+            ))}
+          </div>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            {copy.links.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={[
+                  "primary" in item && item.primary ? "cta-button" : "secondary-button",
+                  "w-full sm:w-auto"
+                ].join(" ")}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+      </details>
     </div>
   );
 }

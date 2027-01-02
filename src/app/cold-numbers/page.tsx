@@ -77,7 +77,7 @@ export default async function ColdNumbersPage() {
         <p className="mt-4 leading-8 text-slate-300">{copy.description}</p>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
+      <section className="grid grid-cols-2 gap-2 md:grid-cols-3">
         {coldNumbers.map((item, index) => (
           <Link
             key={item.number}

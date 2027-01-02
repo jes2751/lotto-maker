@@ -66,7 +66,7 @@ export default async function NumberDetailPage({ params }: NumberDetailPageProps
         </Link>
       </div>
 
-      <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-2 xl:grid-cols-4">
         <div className="panel">
           <p className="eyebrow">전체 출현</p>
           <p className="mt-4 text-4xl font-semibold text-white">{overall.frequency}회</p>

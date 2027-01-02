@@ -159,16 +159,16 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
   };
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-3">
       {/* ── Mode Selector ──────────────────────── */}
       <section className="panel">
         <p className="eyebrow">조회 방식 선택</p>
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className="mt-2 grid grid-cols-2 gap-2">
           <button
             type="button"
             aria-pressed={checkMode === "single"}
             onClick={() => { setCheckMode("single"); setResult(null); setHistoryResult(null); setError(null); }}
-            className={`rounded-full border px-5 py-3 text-sm font-medium transition ${
+            className={`min-h-[44px] rounded-xl border px-3 py-2 text-sm font-medium transition ${
               checkMode === "single" ? "border-accent bg-accent/10 text-white" : "border-white/10 text-slate-300 hover:border-white/30"
             }`}
           >
@@ -178,22 +178,22 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
             type="button"
             aria-pressed={checkMode === "history"}
             onClick={() => { setCheckMode("history"); setResult(null); setHistoryResult(null); setError(null); }}
-            className={`rounded-full border px-5 py-3 text-sm font-medium transition ${
+            className={`min-h-[44px] rounded-xl border px-3 py-2 text-sm font-medium transition ${
               checkMode === "history" ? "border-accent bg-accent/10 text-white flex items-center gap-2" : "border-white/10 text-slate-300 hover:border-white/30"
             }`}
           >
             보관된 전체 회차 대조
-            {checkMode === "history" && <span className="rounded-full bg-accent text-white px-2 py-0.5 text-[0.65rem] uppercase tracking-wider font-bold">New</span>}
+
           </button>
         </div>
 
         {checkMode === "single" ? (
-          <div className="mt-8 border-t border-white/10 pt-8">
+          <div className="mt-3 border-t border-white/10 pt-3">
             <h2 className="text-2xl font-semibold text-white">
-              어떤 회차의 당첨번호와 비교할까요?
+              비교 회차
             </h2>
 
-            <div className="mt-6 flex flex-wrap items-end gap-4">
+            <div className="mt-2 flex flex-wrap items-end gap-2">
               <label className="space-y-2 text-sm text-slate-300">
                 <span>회차 번호</span>
                 <input
@@ -220,7 +220,7 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
               </button>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-white/10 bg-slate-950/40 p-5">
+            <div className="mt-3 rounded-xl border border-white/10 bg-slate-950/40 p-3">
               {Number(roundInput) !== draw.round && <p className="mb-3 text-sm text-slate-300" role="status">입력한 회차를 불러오기 전이며, 아래는 이전에 선택한 비교 대상입니다.</p>}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -234,19 +234,19 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
                   회차 상세 보기
                 </Link>
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
+              <div className="mt-2 flex flex-wrap items-center gap-1">
                 {draw.numbers.map((n) => (
-                  <NumberBall key={n} value={n} />
+                  <NumberBall key={n} value={n} size="compact" />
                 ))}
                 <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-lg font-semibold text-slate-400">
                   +
                 </span>
-                <NumberBall value={draw.bonus} bonus />
+                <NumberBall value={draw.bonus} bonus size="compact" />
               </div>
             </div>
           </div>
         ) : (
-          <div className="mt-8 border-t border-white/10 pt-8">
+          <div className="mt-3 border-t border-white/10 pt-3">
             <h2 className="text-2xl font-semibold text-white">
               입력 번호가 보관된 당첨 자료와 얼마나 일치할까요?
             </h2>
@@ -260,15 +260,14 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
 
       {/* ── Number Input ──────────────────────── */}
       <section className="panel">
-        <p className="eyebrow">내 번호 입력</p>
-        <h2 className="mt-3 text-2xl font-semibold text-white">
-          확인할 내 번호 6개를 입력하세요
+        <h2 className="text-lg font-semibold text-white">
+          내 번호 6개 입력
         </h2>
         <p className="mt-2 text-sm text-slate-400">
           1~45 사이의 숫자 6개를 순서와 상관없이 넣으면 됩니다.
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
           {numberInputs.map((value, index) => (
             <input
               key={index}
@@ -281,12 +280,12 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
               inputMode="numeric"
               maxLength={2}
               placeholder={String(index + 1)}
-              className="h-14 w-14 rounded-2xl border border-white/10 bg-slate-900 text-center text-xl font-bold text-white placeholder:text-slate-600 focus:border-teal-400/50 focus:outline-none focus:ring-1 focus:ring-teal-400/30 transition"
+              className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/10 bg-slate-900 text-center text-xl font-bold text-white placeholder:text-slate-600 focus:border-teal-400/50 focus:outline-none focus:ring-1 focus:ring-teal-400/30 transition"
             />
           ))}
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={handleCheck}

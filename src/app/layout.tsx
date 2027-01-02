@@ -62,7 +62,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className={`font-sans ${outfit.variable}`}>
         <AdSenseScript />
         <JsonLd data={structuredData} />
-        <div className="flex min-h-screen flex-col">
+        <div className="lab-shell flex min-h-screen flex-col">
           <SiteHeader />
           <main className="flex-1">{children}</main>
           <SiteFooter />

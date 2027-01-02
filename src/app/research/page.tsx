@@ -39,7 +39,7 @@ export default async function ResearchPage() {
       </section>
       <section className="research-panel">
         <h2 className="text-xl font-semibold text-white">자료 출처 및 표본 규모</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
           <article className="research-chart-card">
             <p className="research-caption">실제 · 공식 기록</p><h3>과거 추첨</h3>
             <strong className="text-2xl tabular-nums">{fmt(historical.sample)}회</strong>
