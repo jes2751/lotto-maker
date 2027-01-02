@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     descriptionKo:
       "번호 생성 방식과 조건을 이해하는 참고용 화면입니다. 생성 방식은 당첨 확률을 높이지 않습니다.",
     descriptionEn:
-      "Generate illustrative number sets locally using random selection or input filters. Historical weighting is unavailable."
+      "Generate illustrative number sets locally using random selection or input filters."
   })
 };
 
@@ -46,7 +46,6 @@ export default async function GeneratePage() {
           <div>
             <h3 className="font-semibold text-white">생성 방식 설명</h3>
             <p className="mt-2">
-              <strong className="text-white">혼합·빈도 방식:</strong> 기초 자료 검증이 완료될 때까지 제공하지 않습니다.<br />
               <strong className="text-white">랜덤 방식:</strong> 과거 기록을 사용하지 않습니다.<br />
               <strong className="text-white">필터 방식:</strong> 입력된 홀짝 비율 및 연속 번호 등 조건을 적용합니다.
             </p>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 
 import { NumberBall } from "@/components/lotto/number-ball";
-import { compareDraw, compareHistory, type CheckDraw, type PrizeRank, type HistoryMatch } from "@/lib/lotto/local-check";
+import { compareDraw, type CheckDraw, type PrizeRank } from "@/lib/lotto/local-check";
 
 /* ── Prize logic (Korean Lotto 6/45) ──────────────────────── */
 
@@ -15,8 +15,6 @@ interface CheckResult {
   label: string;
   color: string;
 }
-
-type CheckMode = "single" | "history";
 
 function checkPrize(
   userNumbers: number[],
@@ -47,13 +45,10 @@ interface CheckerPanelProps {
 }
 
 export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
-  const [checkMode, setCheckMode] = useState<CheckMode>("single");
   const [roundInput, setRoundInput] = useState(String(latestDraw.round));
   const [draw, setDraw] = useState<CheckDraw>(latestDraw);
   const [numberInputs, setNumberInputs] = useState<string[]>(["", "", "", "", "", ""]);
   const [result, setResult] = useState<CheckResult | null>(null);
-  const [historyResult, setHistoryResult] = useState<HistoryMatch[] | null>(null);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const updateNumber = useCallback((index: number, value: string) => {
@@ -63,7 +58,6 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
       return next;
     });
     setResult(null);
-    setHistoryResult(null);
     setError(null);
   }, []);
 
@@ -77,7 +71,6 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
   function loadRound(round: number) {
     const nextDraw = draws.find(item => item.round === round);
     setResult(null);
-    setHistoryResult(null);
     if (!nextDraw) { setError("보관된 공식 회차 자료에서 해당 회차를 찾을 수 없습니다."); return; }
     setError(null);
     setDraw(nextDraw);
@@ -88,54 +81,38 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
     if (!Number.isInteger(round) || round < 1) {
       setError("유효한 회차 번호를 입력하세요.");
       setResult(null);
-      setHistoryResult(null);
       return;
     }
     loadRound(round);
   }
 
   function handleCheck() {
-    setLoading(true);
     setError(null);
     setResult(null);
-    setHistoryResult(null);
 
     const parsed = numberInputs.map((v) => Number.parseInt(v, 10));
 
     if (parsed.some((n) => Number.isNaN(n) || n < 1 || n > 45)) {
       setError("모든 칸에 1~45 사이의 번호를 입력하세요.");
-      setLoading(false);
       return;
     }
 
     const unique = new Set(parsed);
     if (unique.size !== 6) {
       setError("중복되지 않는 6개의 번호를 입력하세요.");
-      setLoading(false);
       return;
     }
 
-    if (checkMode === "single") {
-      if (Number(roundInput) !== draw.round) {
-        setError("먼저 일치하는 회차 자료를 선택하세요.");
-        setLoading(false);
-        return;
-      }
-      const checkResult = checkPrize(parsed, draw);
-      setResult(checkResult);
-      setHistoryResult(null);
-      setLoading(false);
-    } else {
-      setResult(null);
-      setHistoryResult(compareHistory(parsed, draws));
-      setLoading(false);
+    if (Number(roundInput) !== draw.round) {
+      setError("먼저 일치하는 회차 자료를 선택하세요.");
+      return;
     }
+    setResult(checkPrize(parsed, draw));
   }
 
   function handleClear() {
     setNumberInputs(["", "", "", "", "", ""]);
     setResult(null);
-    setHistoryResult(null);
     setError(null);
   }
 
@@ -147,47 +124,10 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
     5: "3개 번호가 일치합니다. 5등",
   };
 
-  const getRankBadgeColor = (rank: number) => {
-    switch (rank) {
-      case 1: return "border-yellow-400/50 bg-yellow-400/10 text-yellow-300";
-      case 2: return "border-blue-400/50 bg-blue-400/10 text-blue-300";
-      case 3: return "border-pink-400/50 bg-pink-400/10 text-pink-300";
-      case 4: return "border-green-400/50 bg-green-400/10 text-green-300";
-      case 5: return "border-purple-400/50 bg-purple-400/10 text-purple-300";
-      default: return "border-white/10 bg-white/5 text-slate-300";
-    }
-  };
-
   return (
     <div className="flex flex-col gap-3">
       <section className="panel" aria-label="당첨 확인 설정">
-        <p className="text-sm font-semibold text-white">조회 방식 선택</p>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            aria-pressed={checkMode === "single"}
-            onClick={() => { setCheckMode("single"); setResult(null); setHistoryResult(null); setError(null); }}
-            className={`min-h-[44px] rounded-xl border px-3 py-2 text-sm font-medium transition ${
-              checkMode === "single" ? "border-accent bg-accent/10 text-white" : "border-white/10 text-slate-300 hover:border-white/30"
-            }`}
-          >
-            특정 회차와 비교
-          </button>
-          <button
-            type="button"
-            aria-pressed={checkMode === "history"}
-            onClick={() => { setCheckMode("history"); setResult(null); setHistoryResult(null); setError(null); }}
-            className={`min-h-[44px] rounded-xl border px-3 py-2 text-sm font-medium transition ${
-              checkMode === "history" ? "border-accent bg-accent/10 text-white flex items-center gap-2" : "border-white/10 text-slate-300 hover:border-white/30"
-            }`}
-          >
-            보관된 전체 회차 대조
-
-          </button>
-        </div>
-
-        <div className="mt-4 grid min-w-0 items-start gap-4 md:grid-cols-2">
-        {checkMode === "single" ? (
+        <div className="grid min-w-0 items-start gap-4 md:grid-cols-2">
           <div className="min-w-0">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
               <label className="space-y-2 text-sm text-slate-300">
@@ -197,7 +137,6 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
                   onChange={(e) => {
                     setRoundInput(e.target.value);
                     setResult(null);
-                    setHistoryResult(null);
                     setError(null);
                   }}
                   onKeyDown={(e) => { if (e.key === "Enter") handleRoundChange(); }}
@@ -209,7 +148,6 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
               <button
                 type="button"
                 onClick={handleRoundChange}
-
                 className="min-h-[44px] rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-white/30 disabled:opacity-50"
               >
                 회차 불러오기
@@ -229,80 +167,70 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-1">
                 {draw.numbers.map((n) => (
-                  <NumberBall key={n} value={n} size="compact" />
+                  <NumberBall key={n} value={n} size="responsive" />
                 ))}
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-lg font-semibold text-slate-400">
-                  +
+                <span className="inline-flex shrink-0 items-center gap-1" role="group" aria-label={`보너스 번호 ${draw.bonus}`}>
+                  <span aria-hidden="true" className="px-0.5 text-base font-semibold text-slate-400">+</span>
+                  <NumberBall value={draw.bonus} bonus size="responsive" />
                 </span>
-                <NumberBall value={draw.bonus} bonus size="compact" />
               </div>
             </div>
           </div>
-        ) : (
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-white">보관된 전체 회차 대조</h2>
-            <p className="mt-2 text-sm leading-7 text-slate-400">
-              이 페이지에 제공된 공식 회차 자료 {draws.length}건(최신 제공 회차 {latestDraw.round}회)을 대상으로 비교합니다.<br/>
-              입력한 번호는 서버로 전송하지 않고 기기 안에서 계산합니다. 제공 자료의 범위를 벗어난 회차는 포함되지 않습니다.
+            <h2 className="text-base font-semibold text-white">
+              내 번호 6개 입력
+            </h2>
+            <p className="mt-2 text-sm text-slate-400">
+              1~45 사이의 숫자 6개를 순서와 상관없이 넣으면 됩니다.
             </p>
+
+            <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6 md:grid-cols-3">
+              {numberInputs.map((value, index) => (
+                <input
+                  key={index}
+                  id={`check-num-${index}`}
+                  aria-label={`내 번호 ${index + 1}`}
+                  value={value}
+                  onChange={(e) => updateNumber(index, e.target.value)}
+                  onKeyUp={(e) => handleKeyUp(index, (e.target as HTMLInputElement).value)}
+                  onKeyDown={(e) => { if (e.key === "Enter" && index === 5) handleCheck(); }}
+                  inputMode="numeric"
+                  maxLength={2}
+                  placeholder={String(index + 1)}
+                  className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/10 bg-slate-900 text-center text-xl font-bold text-white placeholder:text-slate-600 focus:border-teal-400/50 focus:outline-none focus:ring-1 focus:ring-teal-400/30 transition"
+                />
+              ))}
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleCheck}
+                className="cta-button min-h-[44px] flex-1"
+              >
+                당첨 확인하기
+              </button>
+              <button
+                type="button"
+                onClick={handleClear}
+                className="min-h-[44px] rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-300 transition hover:border-white/30"
+              >
+                초기화
+              </button>
+            </div>
+
+            {error ? (
+              <div role="alert" className="mt-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-4 text-sm text-rose-200">
+                {error}
+              </div>
+            ) : null}
           </div>
-        )}
-      <div className="min-w-0">
-        <h2 className="text-base font-semibold text-white">
-          내 번호 6개 입력
-        </h2>
-        <p className="mt-2 text-sm text-slate-400">
-          1~45 사이의 숫자 6개를 순서와 상관없이 넣으면 됩니다.
-        </p>
-
-        <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6 md:grid-cols-3">
-          {numberInputs.map((value, index) => (
-            <input
-              key={index}
-              id={`check-num-${index}`}
-              aria-label={`내 번호 ${index + 1}`}
-              value={value}
-              onChange={(e) => updateNumber(index, e.target.value)}
-              onKeyUp={(e) => handleKeyUp(index, (e.target as HTMLInputElement).value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && index === 5) handleCheck(); }}
-              inputMode="numeric"
-              maxLength={2}
-              placeholder={String(index + 1)}
-              className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/10 bg-slate-900 text-center text-xl font-bold text-white placeholder:text-slate-600 focus:border-teal-400/50 focus:outline-none focus:ring-1 focus:ring-teal-400/30 transition"
-            />
-          ))}
         </div>
-
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={handleCheck}
-            disabled={loading}
-            className="cta-button min-h-[44px] flex-1"
-          >
-            {loading ? "확인 중..." : checkMode === "single" ? "당첨 확인하기" : "전체 회차 조회하기"}
-          </button>
-          <button
-            type="button"
-            onClick={handleClear}
-            className="min-h-[44px] rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-300 transition hover:border-white/30"
-          >
-            초기화
-          </button>
-        </div>
-
-        {error ? (
-          <div className="mt-6 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-4 text-sm text-rose-200">
-            {error}
-          </div>
-        ) : null}
-      </div>
-      </div>
-      <p className="mt-3 text-xs leading-relaxed text-slate-300">보관된 공식 회차 {draws.length}건을 기기 안에서 대조합니다. 입력 번호는 서버로 전송하거나 저장하지 않습니다. QR·검증번호는 공유하지 마세요.</p>
+        <p className="mt-3 text-xs leading-relaxed text-slate-300">선택한 회차의 번호와 기기에서 비교합니다. 입력 번호는 서버로 전송하거나 저장하지 않습니다.</p>
       </section>
 
       {/* ── Result: Single ──────────────────────── */}
-      {checkMode === "single" && result ? (
+      {result ? (
         <section className="panel relative overflow-hidden">
           {result.rank ? (
             <>
@@ -373,11 +301,13 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
                       </div>
                     );
                   })}
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-lg font-semibold text-slate-400">+</span>
-                  <div className="relative">
-                    <NumberBall value={draw.bonus} bonus />
-                    {result.bonusMatched ? <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-teal-500 text-[10px] font-bold text-white shadow">✓</span> : null}
-                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1">
+                    <span aria-hidden="true" className="px-0.5 text-base font-semibold text-slate-400">+</span>
+                    <span className="relative" role="group" aria-label={`보너스 번호 ${draw.bonus}`}>
+                      <NumberBall value={draw.bonus} bonus />
+                      {result.bonusMatched ? <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-teal-500 text-[10px] font-bold text-white shadow">✓</span> : null}
+                    </span>
+                  </span>
                 </div>
               </div>
             </div>
@@ -416,72 +346,6 @@ export function CheckerPanel({ latestDraw, draws }: CheckerPanelProps) {
                 {draw.round}회 상세 보기
               </Link>
             </div>
-          </div>
-        </section>
-      ) : null}
-
-      {/* ── Result: History (모든 회차) ──────────────────────── */}
-      {checkMode === "history" && historyResult !== null ? (
-        <section className="panel">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="eyebrow">보관 자료 대조 결과</p>
-              <h2 className="mt-3 text-2xl font-semibold text-white">
-                보관된 공식 자료와 일치하는 결과 {historyResult.length}건
-              </h2>
-              <p className="mt-2 text-sm text-slate-400">
-                1등 {historyResult.filter(r => r.rank === 1).length}회 /
-                2등 {historyResult.filter(r => r.rank === 2).length}회 /
-                3등 {historyResult.filter(r => r.rank === 3).length}회 /
-                4등 {historyResult.filter(r => r.rank === 4).length}회 /
-                5등 {historyResult.filter(r => r.rank === 5).length}회
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6 space-y-4">
-            {historyResult.length > 0 ? (
-              historyResult.map((match) => (
-                <article key={match.round} className="rounded-3xl border border-white/10 bg-slate-900/40 p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <span className={`inline-flex rounded-full border px-3 py-1 font-semibold text-sm ${getRankBadgeColor(match.rank)}`}>
-                        {match.rank}등 기준 일치
-                      </span>
-                      <p className="text-sm font-semibold text-white">{match.round}회</p>
-                      <p className="text-xs text-slate-500">{match.drawDate}</p>
-                    </div>
-                    <Link
-                      href={`/draws/${match.round}`} prefetch={false}
-                      className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-300 transition hover:border-white/30"
-                    >
-                      회차 상세 보기
-                    </Link>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap items-center gap-3">
-                    {match.winningNumbers.map((n) => {
-                      const isMatch = match.matchedNumbers.includes(n);
-                      return (
-                        <div key={n} className="relative">
-                          <NumberBall value={n} />
-                          {isMatch ? <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-teal-500 text-[10px] font-bold text-white shadow">✓</span> : null}
-                        </div>
-                      );
-                    })}
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-lg font-semibold text-slate-400">+</span>
-                    <div className="relative">
-                      <NumberBall value={match.bonusNumber} bonus />
-                      {match.bonusMatched ? <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-teal-500 text-[10px] font-bold text-white shadow">✓</span> : null}
-                    </div>
-                  </div>
-                </article>
-              ))
-            ) : (
-              <div className="rounded-3xl border border-dashed border-white/15 bg-slate-950/40 p-6 text-center text-sm text-slate-400">
-                제공된 공식 회차 자료에서 입력 번호와 일치하는 1~5등 기준을 찾지 못했습니다.
-              </div>
-            )}
           </div>
         </section>
       ) : null}

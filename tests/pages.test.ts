@@ -50,7 +50,7 @@ test("generate page renders generator overview", async () => {
   assert.match(html, /번호 생성하기<\/button><p[^>]*>생성 결과는 서버에 저장되지 않습니다\.<\/p>/);
   assert.match(html, /저장 버튼으로 이 기기에 최대 8세트를 보관할 수 있습니다/);
   assert.doesNotMatch(html, /저장 방식|기기 내 저장|기기 내 처리 · 신규 생성 기록 수집 중단|신규 생성 결과를 서버에 보관하지 않습니다|생성 결과는 이 기기에서만 처리되며 공개 집계에 추가하지 않습니다/);
-  assert.match(html, /혼합 방식|필터 방식/);
+  assert.match(html, /랜덤 방식|필터 방식/);
   assert.match(html, /모든 6개 번호 조합의 1등 당첨 확률은 동일합니다/);
   assert.doesNotMatch(html, /독식 유리|재생성을 권장/);
 });
@@ -67,7 +67,7 @@ test("generator opens with two active options, count, CTA and optional guide in 
   assert.equal((html.match(/aria-pressed=/g) ?? []).length, 2);
   assert.doesNotMatch(html, /고정수 입력|제외수 입력|합계 최소값/);
   assert.match(html, /<option value="5" selected="">5세트<\/option>/);
-  assert.match(html, /혼합·빈도 방식[\s\S]*?기초 자료 검증이 완료될 때까지 제공하지 않습니다/);
+  assert.doesNotMatch(html, /혼합·빈도 방식|기초 자료 검증이 완료될 때까지 제공하지 않습니다/);
   assert.match(html, /모든 6개 번호 조합의 1등 당첨 확률은 동일합니다/);
 });
 

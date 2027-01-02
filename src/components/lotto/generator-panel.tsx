@@ -316,7 +316,6 @@ export function GeneratorPanel({ targetRound = null }: GeneratorPanelProps) {
             </button>
             <p className="text-xs leading-relaxed text-slate-400">생성 결과는 서버에 저장되지 않습니다.</p>
           </div>
-          <details className="text-sm text-slate-400"><summary className="min-h-[44px] cursor-pointer py-3">혼합·빈도 방식 검토 중</summary><p className="pb-2">기초 자료 검증이 완료될 때까지 이 방식은 제공하지 않습니다.</p></details>
           {error ? <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-3 text-sm text-rose-200">{error}</div> : null}
         </div>
       </section>

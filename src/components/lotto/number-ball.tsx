@@ -1,7 +1,7 @@
 interface NumberBallProps {
   value: number;
   bonus?: boolean;
-  size?: "default" | "compact";
+  size?: "default" | "compact" | "responsive";
 }
 
 function getBallColor(value: number): string {
@@ -25,7 +25,9 @@ function getBallColor(value: number): string {
 }
 
 export function NumberBall({ value, bonus = false, size = "default" }: NumberBallProps) {
-  const sizeClass = size === "compact" ? "h-10 w-10 text-[1rem]" : "h-11 w-11 text-[1.1rem]";
+  const sizeClass = size === "responsive"
+    ? "h-8 w-8 text-sm sm:h-10 sm:w-10 sm:text-[1rem]"
+    : size === "compact" ? "h-10 w-10 text-[1rem]" : "h-11 w-11 text-[1.1rem]";
 
   return (
     <span
