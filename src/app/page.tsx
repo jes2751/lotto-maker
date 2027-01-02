@@ -28,18 +28,18 @@ export default async function HomePage() {
   const generatedStats = nextRound ? await getGeneratedRoundStats(nextRound).catch(() => null) : null;
 
   return (
-    <div className="research-home mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10">
+    <div className="research-home lab-dashboard mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10">
       <section className="research-intro">
         <p className="research-kicker">DATA &amp; STATISTICS</p>
         <h1>로또 데이터 연구소</h1>
         <p>공식 추첨 기록과 확률을 데이터로 이해하는 공간입니다.</p>
-        <aside className="research-note mt-3" aria-label="통계 해석 원칙">
+        <aside className="research-note mt-4" aria-label="통계 해석 원칙">
           <p className="font-semibold text-white">통계는 예측이 아닙니다.</p>
           <p className="mt-1">공정한 추첨에서 모든 6개 번호 조합의 1등 확률은 8,145,060분의 1로 동일합니다. 과거 기록이나 사이트 생성 빈도는 다음 추첨의 확률을 높이지 않습니다.</p>
         </aside>
       </section>
 
-      <section className="research-panel">
+      <section className="research-panel lab-draw-card">
         <div className="research-heading">
           <div>
             <p className="research-kicker">01 · 공식 추첨 기록</p>
@@ -89,7 +89,7 @@ export default async function HomePage() {
         <p className="research-kicker">확률 교육 실험</p>
         <h2 className="text-xl font-semibold text-white">표본 비교 연구</h2>
         <p className="research-caption mt-2">공식 기록과 합성 표본을 구분해 살펴보고 독립 가상 추첨과의 교집합 분포를 비교합니다. 실제 이용자 표본 수집은 미운영입니다.</p>
-        <Link href="/research" className="research-text-link mt-2">연구 자료 보기 →</Link>
+        <div className="lab-inline-links"><Link href="/research" className="research-text-link mt-2">연구 자료 보기 →</Link><Link href="/research/reports" className="research-text-link mt-2">연구 리포트 →</Link></div>
       </section>
       <HomeDataSources
         nextRound={nextRound}
